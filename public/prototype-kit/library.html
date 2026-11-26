@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>天枢 TMS 组件库（融合评审版）</title>
+<link rel="stylesheet" href="tokens.css" />
+<link rel="stylesheet" href="legacy-ui/vendor/element-ui.css" />
+<style>
+  :root { --ts-grad: var(--grad-brand); }
+  body { margin:0; font-family:var(--font); color:var(--n-800); background:var(--n-050); }
+  .top { background:var(--ts-grad); color:#fff; padding:20px 28px; }
+  .top h1 { margin:0 0 6px; font-size:21px; }
+  .top p { margin:0; font-size:13px; opacity:.92; line-height:1.7; }
+  .tabs { display:flex; gap:8px; padding:12px 28px; background:#fff; border-bottom:1px solid var(--n-200); position:sticky; top:0; z-index:30; }
+  .tabs button { height:32px; padding:0 14px; border:1px solid var(--n-300); border-radius:6px; background:#fff; color:var(--n-800); font-size:13px; cursor:pointer; }
+  .tabs button.on { background:var(--c-primary); border-color:var(--c-primary); color:#fff; }
+  .wrap { padding:24px 28px 80px; }
+  .panel { background:#fff; border:1px solid var(--n-200); border-radius:14px; padding:20px; margin-bottom:18px; box-shadow:var(--shadow-sm); }
+  .panel h2 { margin:0 0 6px; font-size:17px; color:var(--n-900); }
+  .tip { font-size:12px; color:var(--n-500); line-height:1.8; margin-bottom:16px; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+  .label { font-size:12px; color:var(--n-600); margin:14px 0 8px; font-weight:600; }
+  .framebox { border:1px solid var(--n-200); border-radius:10px; overflow:hidden; background:#fff; }
+  iframe { width:100%; height:76vh; border:0; display:block; }
+  table.matrix { width:100%; border-collapse:collapse; font-size:13px; }
+  table.matrix th, table.matrix td { border:1px solid var(--n-200); padding:10px 12px; text-align:left; }
+  table.matrix th { background:var(--grad-thead); color:var(--n-900); }
+  .tag-v1 { color:var(--c-primary); font-weight:600; }
+  .tag-v2 { color:var(--c-ok); font-weight:600; }
+  .tag-new { color:var(--c-warn); font-weight:600; }
+  .merge-primary.el-button--primary { background:var(--ts-grad); border-color:transparent; }
+  .merge-primary.el-button--primary:hover, .merge-primary.el-button--primary:focus { background:var(--ts-grad); border-color:transparent; filter:brightness(1.08); }
+  .note-card { border-left:3px solid var(--c-primary); background:var(--n-050); padding:12px 14px; border-radius:6px; font-size:13px; line-height:1.8; margin-top:14px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top">
+    <h1>天枢 TMS 组件库（融合评审版）</h1>
+    <p>两版互补，不丢东西：V1.0「全量基础组件」+ V1.7「业务公共块黄金件」+ 融合建议。点击上方页签切换。</p>
+  </div>
+  <div class="tabs">
+    <button :class="{on:tab==='merge'}" @click="tab='merge'">① 融合推荐（先看）</button>
+    <button :class="{on:tab==='v1'}" @click="tab='v1'">② V1.0 全量基础组件</button>
+    <button :class="{on:tab==='v17'}" @click="tab='v17'">③ V1.7 业务公共块</button>
+    <button :class="{on:tab==='rule'}" @click="tab='rule'">④ 规范封装建议</button>
+  </div>
+
+  <div class="wrap">
+    <div v-show="tab==='merge'">
+      <div class="panel">
+        <h2>融合原则</h2>
+        <div class="tip">V1.0 强在基础控件齐全、Element UI 尺寸体系完整；V1.7 强在真实业务公共块（高级搜索抽屉、列设置、导入任务中心、表格三段结构）。融合 = V1.0 基础控件 + V1.7 业务公共块 + V2.21 令牌。</div>
+        <table class="matrix">
+          <tr><th>层级</th><th>采用来源</th><th>包含内容</th><th>裁决/说明</th></tr>
+          <tr><td>基础控件</td><td class="tag-v1">V1.0 组件总览</td><td>按钮、输入框、下拉、级联、树、日期、开关、页签、步骤、时间线、进度、弹窗、提示、空态、折叠、穿梭框</td><td>按钮尺寸/圆角/禁用/加载用 V1.0；主按钮填色保留渐变裁决</td></tr>
+          <tr><td>查询区</td><td class="tag-v1">V1.0</td><td>关键字行内表单、label、查询/高级搜索/重置</td><td>采用 V1.0 观感；高级搜索仍走 V1.7 680px 抽屉</td></tr>
+          <tr><td>业务公共块</td><td class="tag-v2">V1.7 客户档案</td><td>指标卡、列表卡、列设置、导入与任务中心、二次确认、脏检查、表格冻结列</td><td>按 §19.8 整段照抄，不重写</td></tr>
+          <tr><td>页面模板</td><td class="tag-new">V2.21</td><td>四层骨架、操作列规则、必填联动、可见 UI 不写 PRD 规则</td><td>作为规范正本条款</td></tr>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h2>按钮：V1.0 原样 vs 融合建议</h2>
+        <div class="tip">你说 V1.0 按钮更好看，我同意它的尺寸、圆角、边框和间距更稳。下面第一行是 V1.0 原样；第二行是融合建议——保留 V1.0 形态，只把主按钮填色换成渐变（你之前裁决要保持渐变），hover 不丢色。</div>
+        <div class="label">V1.0 原样（Element UI 令牌色）</div>
+        <div class="row">
+          <el-button type="primary">主操作</el-button><el-button>次操作</el-button><el-button type="danger">危险操作</el-button>
+          <el-button type="text">文字链接</el-button><el-button type="primary" plain>次要强调</el-button>
+          <el-button type="primary" disabled>禁用</el-button><el-button type="primary" :loading="true">加载中</el-button>
+        </div>
+        <div class="label">融合建议（V1.0 形态 + 渐变主按钮）</div>
+        <div class="row">
+          <el-button class="merge-primary" type="primary">主操作</el-button><el-button>次操作</el-button><el-button type="danger">危险操作</el-button>
+          <el-button type="text">文字链接</el-button><el-button type="primary" plain>次要强调</el-button>
+          <el-button type="primary" disabled>禁用</el-button><el-button type="primary" :loading="true">加载中</el-button>
+        </div>
+        <div class="label">四档尺寸（沿用 V1.0）</div>
+        <div class="row">
+          <el-button class="merge-primary" type="primary" size="mini">mini</el-button>
+          <el-button class="merge-primary" type="primary" size="small">small</el-button>
+          <el-button class="merge-primary" type="primary">medium</el-button>
+          <el-button class="merge-primary" type="primary" size="large">large</el-button>
+        </div>
+        <div class="note-card">专业建议：主按钮唯一品牌渐变，危险按钮永不带渐变；同一屏最多一个主按钮；次按钮用描边，文字按钮只用于表格行内/辅助操作。</div>
+      </div>
+
+      <div class="panel">
+        <h2>查询区：V1.0 原样 vs 融合建议</h2>
+        <div class="tip">V1.0 的查询区更轻、更像标准表单，采用它作为默认；V1.7 的高级搜索抽屉保留，作为复杂条件入口。</div>
+        <div class="label">V1.0 原样</div>
+        <div style="background:#fff;border:1px solid var(--n-200);border-radius:10px;padding:16px 20px">
+          <el-form :inline="true">
+            <el-form-item label="关键字"><el-input placeholder="订单号 / 收货方 / 货物名称" size="small" style="width:280px"></el-input></el-form-item>
+            <el-form-item><el-button type="primary" size="small">查询</el-button><el-button size="small">高级搜索</el-button><el-button type="text" size="small">重置</el-button></el-form-item>
+          </el-form>
+        </div>
+        <div class="label">融合建议：V1.0 默认行 + V1.7 高级搜索抽屉入口</div>
+        <div style="background:#fff;border:1px solid var(--n-200);border-radius:10px;padding:16px 20px">
+          <el-form :inline="true">
+            <el-form-item label="关键字"><el-input placeholder="支持文本与字典标签，多个关键字用逗号分隔" size="small" style="width:320px"></el-input></el-form-item>
+            <el-form-item><el-button class="merge-primary" type="primary" size="small">搜索</el-button><el-button size="small">高级搜索</el-button><el-button type="text" size="small">重置</el-button></el-form-item>
+          </el-form>
+        </div>
+        <div class="note-card">高级搜索点击后必须打开 680px 右侧抽屉、固定条件行、底部「重置/查询」——这一条沿用 V1.7，不要改回内联展开。</div>
+      </div>
+    </div>
+
+    <div v-show="tab==='v1'" class="panel">
+      <h2>V1.0 全量基础组件（原版完整保留）</h2>
+      <div class="tip">17 组、53 个按钮示例。来源：RuoYi-Vue-master/UI规范/组件总览.html，依赖已本地化。</div>
+      <div class="framebox"><iframe src="/prototype-kit/legacy-ui/component-overview.html"></iframe></div>
+    </div>
+
+    <div v-show="tab==='v17'" class="panel">
+      <h2>V1.7 业务公共块黄金件（原版完整保留）</h2>
+      <div class="tip">10 组业务公共块，含三项裁决（渐变 hover / 二选一 / 斑马纹）。来源：客户档案管理 V1.7。</div>
+      <div class="framebox"><iframe src="/prototype-kit/component-gallery.html"></iframe></div>
+    </div>
+
+    <div v-show="tab==='rule'" class="panel">
+      <h2>专业建议：一套漂亮的 UI 规范该怎么封装</h2>
+      <div class="note-card">
+        <b>1. 分三层，不要混在一页。</b> 基础控件层（Element UI 令牌化）、业务公共块层（高级搜索/列设置/导入任务/确认/脏检查）、页面模板层（四层骨架+操作列规则）。基础控件追求通用，业务公共块追求业务语义，页面模板追求一致性。
+      </div>
+      <div class="note-card">
+        <b>2. 令牌是唯一视觉真相源。</b> 颜色/字号/圆角/阴影/间距只来自 tokens.css；组件和页面不许写字面量。主色、语义色、中性 8 级、表头渐变、层级 z-index 全部令牌化。
+      </div>
+      <div class="note-card">
+        <b>3. 每个组件四件套才算入库。</b> 组件本体 + 用法文档 + AST 白名单登记 + 可运行示例。缺一件，组件库页显示「草案」，门禁禁止页面 import。
+      </div>
+      <div class="note-card">
+        <b>4. 系统内组件库页做唯一评审入口。</b> 由 component-registry.json 驱动，展示 live 示例、黄金来源、状态、评审人/版本。产品经理在系统里就能看，不用找 HTML。
+      </div>
+      <div class="note-card">
+        <b>5. 规范改动必须可追溯。</b> 三项裁决（渐变 hover / 二选一平铺 / 斑马纹）作为 V2.2 候选条款登记；之后任何视觉变化都要写进版本、评审人和来源黄金件。
+      </div>
+      <div class="note-card">
+        <b>6. 不要追求"全组件自定义"。</b> 通用控件继续用 Element UI + 令牌覆盖，只封装高频业务公共块。否则维护成本炸掉，且丢掉 V1.0 已经评审过的完整组件覆盖。
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/prototype-kit/legacy-ui/vendor/vue.min.js"></script>
+<script src="/prototype-kit/legacy-ui/vendor/element-ui.js"></script>
+<script>
+new Vue({ el:'#app', data:{ tab:'merge' } })
+</script>
+</body>
+</html>

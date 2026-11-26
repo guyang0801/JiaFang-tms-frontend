@@ -1,0 +1,21 @@
+component: TnForm
+kernel: ElForm
+props:
+  - model
+  - fields
+  - rules
+  - labelWidth
+  - disabled
+  - inline
+  - columnCount
+  - labelPosition
+exposes:
+  - validate
+  - validateField
+  - resetFields
+  - clearValidate
+slots:
+  - default
+  - footer
+usage: usage/TnForm.md
+example: <frontend-root>/src/views/dev/component-library/components/TnExample.vue

@@ -1,0 +1,13 @@
+component: TnSelect
+kernel: ElSelect
+props:
+  - modelValue
+  - options
+  - placeholder
+  - multiple
+  - disabled
+  - filterable
+slots:
+  - default
+usage: usage/TnSelect.md
+example: <frontend-root>/src/views/dev/component-library/components/TnExample.vue

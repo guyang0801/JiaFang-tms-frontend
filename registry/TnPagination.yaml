@@ -1,0 +1,12 @@
+component: TnPagination
+kernel: ElPagination
+props:
+  - total
+  - page
+  - pageSize
+  - layout
+  - pageSizes
+slots:
+  - default
+usage: usage/TnPagination.md
+example: <frontend-root>/src/views/dev/component-library/components/TnExample.vue

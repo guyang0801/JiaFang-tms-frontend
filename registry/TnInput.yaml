@@ -1,0 +1,15 @@
+component: TnInput
+kernel: ElInput
+props:
+  - modelValue
+  - type
+  - placeholder
+  - disabled
+  - maxlength
+  - showWordLimit
+slots:
+  - prefix
+  - suffix
+  - append
+usage: usage/TnInput.md
+example: <frontend-root>/src/views/dev/component-library/components/TnExample.vue

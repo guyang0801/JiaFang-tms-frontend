@@ -1,0 +1,11 @@
+component: TnCheckbox
+kernel: ElCheckbox
+props:
+  - modelValue
+  - label
+  - disabled
+  - indeterminate
+slots:
+  - default
+usage: usage/TnCheckbox.md
+example: <frontend-root>/src/views/dev/component-library/components/TnExample.vue

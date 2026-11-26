@@ -1,0 +1,11 @@
+component: TnStatusTag
+kernel: ElTag
+props:
+  - tone
+  - text
+  - size
+  - effect
+slots:
+  - default
+usage: usage/TnStatusTag.md
+example: <frontend-root>/src/views/dev/component-library/components/TnExample.vue

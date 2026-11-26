@@ -1,0 +1,12 @@
+component: TnDatePicker
+kernel: ElDatePicker
+props:
+  - modelValue
+  - type
+  - valueFormat
+  - rangeSeparator
+  - disabled
+slots:
+  - default
+usage: usage/TnDatePicker.md
+example: <frontend-root>/src/views/dev/component-library/components/TnExample.vue

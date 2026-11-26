@@ -1,0 +1,20 @@
+component: TnTable
+kernel: ElTable
+props:
+  - columns
+  - data
+  - loading
+  - opsWidth
+  - opsFixed
+  - rowKey
+  - indexOffset
+  - selectable
+slots:
+  - default
+  - ops
+  - empty
+events:
+  - selection-change
+  - row-click
+usage: usage/TnTable.md
+example: <frontend-root>/src/views/dev/component-library/components/TnExample.vue

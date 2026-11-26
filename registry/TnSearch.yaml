@@ -1,0 +1,10 @@
+component: TnSearch
+kernel: native-block
+props:
+  - keywordHint
+  - conditions
+  - advCount
+slots:
+  - default
+usage: usage/TnSearch.md
+example: <frontend-root>/src/views/dev/component-library/components/TnExample.vue

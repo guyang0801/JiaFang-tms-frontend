@@ -1,0 +1,15 @@
+component: TnDialog
+kernel: ElDialog
+props:
+  - modelValue
+  - title
+  - width
+  - appendToBody
+  - closeOnClickModal
+  - beforeClose
+slots:
+  - default
+  - header
+  - footer
+usage: usage/TnDialog.md
+example: <frontend-root>/src/views/dev/component-library/components/TnExample.vue

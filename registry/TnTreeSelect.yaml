@@ -1,0 +1,12 @@
+component: TnTreeSelect
+kernel: ElTreeSelect
+props:
+  - modelValue
+  - data
+  - props
+  - multiple
+  - checkStrictly
+  - placeholder
+slots: []
+usage: usage/TnTreeSelect.md
+example: <frontend-root>/src/views/dev/component-library/components/TnExample.vue

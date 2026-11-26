@@ -51,6 +51,13 @@ window.addEventListener('vite:preloadError', (event) => {
 const setupAll = async () => {
   const app = createApp(App)
 
+  if (import.meta.env.VITE_MOCK === 'true' && !import.meta.env.PROD) {
+    const { installMock } = await import('@/mock')
+    installMock()
+  }
+  // 毕业探针：mock 关闭时也暴露空数组，供 ui-smoke 的 assert_no_mock 取证
+  if (!(window as any).__mockServed__) (window as any).__mockServed__ = []
+
   setupI18n(app)
 
   setupStore(app)

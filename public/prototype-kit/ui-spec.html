@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>天枢 TMS · 组件库规范（最终版）</title>
+<link rel="stylesheet" href="tokens.css" />
+<link rel="stylesheet" href="legacy-ui/vendor/element-ui.css" />
+<style>
+  :root { --ts-grad: var(--grad-brand); }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:var(--font); color:var(--n-800); background:var(--n-050); font-size:13px; }
+  .top { background:var(--ts-grad); color:#fff; padding:22px 28px; }
+  .top h1 { margin:0 0 6px; font-size:22px; }
+  .top p { margin:0; font-size:13px; opacity:.92; }
+  .layout { display:flex; align-items:flex-start; }
+  .side { width:190px; flex:none; position:sticky; top:0; height:100vh; overflow:auto; background:#fff; border-right:1px solid var(--n-200); padding:18px 12px; }
+  .side a { display:block; padding:8px 10px; margin-bottom:3px; border-radius:6px; color:var(--n-600); text-decoration:none; font-size:13px; }
+  .side a:hover { background:var(--n-050); color:var(--c-primary); }
+  .main { flex:1; padding:22px 28px 90px; min-width:0; }
+  .sec { background:#fff; border:1px solid var(--n-200); border-radius:14px; padding:20px; margin-bottom:18px; box-shadow:var(--shadow-sm); }
+  .sec h2 { margin:0 0 6px; font-size:17px; color:var(--n-900); }
+  .tip { font-size:12px; color:var(--n-500); line-height:1.8; margin-bottom:16px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .grid2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 20px; }
+  .grid4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+  .fitem label { display:block; font-size:13px; font-weight:600; color:var(--n-800); margin-bottom:6px; }
+  .fitem label i { color:var(--c-danger); font-style:normal; margin-right:3px; }
+  .help-i { display:inline-flex; width:14px; height:14px; border-radius:50%; background:var(--n-300); color:#fff; align-items:center; justify-content:center; font-size:10px; margin-left:5px; cursor:pointer; vertical-align:middle; flex:none; }
+  .help-i.on { background:var(--c-primary); }
+  .help-txt { font-size:12px; font-weight:400; color:var(--n-500); margin-left:6px; line-height:1.5; }
+  .ops .el-button+.el-button,.ops .el-button+.el-dropdown,.ops .el-dropdown { margin-left:10px!important; }
+  .el-input__inner, .el-textarea__inner { font-family:var(--font); font-size:13px; }
+  .el-button--primary { background:var(--ts-grad)!important; border-color:transparent!important; }
+  .el-button--primary:hover,.el-button--primary:focus { background:var(--ts-grad)!important; border-color:transparent!important; filter:brightness(1.08); }
+  .el-message { top:18px!important; }
+  .el-popover { z-index:10001!important; }
+  .tbl-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .tbl-head .cnt { font-size:12px; font-weight:400; color:var(--n-500); margin-left:10px; }
+  .tbl-ops { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .tool-sep { width:1px; height:16px; background:var(--n-200); flex:none; margin:0 2px; }
+  .btn-danger-plain { color:var(--c-danger)!important; border-color:#F2C6CA!important; background:#FDF3F3!important; }
+  .ts-table th.el-table__cell { background:var(--grad-thead)!important; color:var(--n-900)!important; font-weight:600; text-align:center!important; }
+  .ts-table .cell { text-align:center; }
+  .el-table__body tr:nth-child(even)>td.el-table__cell { background:#EEF3FA!important; }
+  .el-table__body tr:nth-child(odd)>td.el-table__cell { background:#fff!important; }
+  .el-table__body tr:hover>td.el-table__cell { background:#F1F7FE!important; }
+  .el-table__body tr.current-row>td.el-table__cell { background:rgba(11,107,217,.07)!important; }
+  .ts-pager { display:flex; justify-content:flex-end; margin-top:14px; }
+  .el-button.op-edit,.el-button.op-view { color:var(--c-primary)!important; }
+  .el-button.op-del { color:var(--c-danger)!important; }
+  .choice2 { display:flex; gap:10px; }
+  .choice2 .el-radio-button__inner { min-width:96px; }
+  .cs-tip { font-size:12px; color:var(--n-600); background:var(--n-050); border-radius:6px; padding:9px 12px; margin-bottom:14px; line-height:1.7; }
+  .adv-row { display:grid; grid-template-columns:130px 120px 1fr 32px; gap:8px; margin-bottom:12px; align-items:center; }
+  .adv-label { font-size:13px; color:var(--n-800); padding:7px 10px; background:var(--n-050); border:1px solid var(--n-200); border-radius:var(--r-sm); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .adv-vals { display:flex; align-items:center; gap:6px; min-width:0; }
+  .adv-vals .el-input,.adv-vals .el-select,.adv-vals .el-date-editor { flex:1; min-width:0; }
+  .adv-vals .to { font-size:12px; color:var(--n-500); flex:none; }
+  .adv-hint { font-size:12px; color:var(--n-500); }
+  .adv-clear { padding:5px!important; color:var(--n-500)!important; }
+  .lock-title { font-size:12px; color:var(--n-600); font-weight:600; margin:2px 0 8px; }
+  .lock-row { display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px dashed var(--n-300); border-radius:var(--r-sm); margin-bottom:7px; font-size:13px; color:var(--n-600); background:var(--n-050); }
+  .lock-row .cname { flex:1; }
+  .lock-tag { font-size:11px; color:var(--n-500); background:#fff; border:1px solid var(--n-200); border-radius:10px; padding:1px 7px; }
+  .lock-sep { height:1px; background:var(--n-200); margin:14px 0; }
+  .col-row { display:flex; align-items:center; gap:8px; padding:7px 10px; border:1px solid var(--n-200); border-radius:var(--r-sm); margin-bottom:7px; font-size:13px; background:#fff; }
+  .col-row.drag-over { border-color:var(--c-primary); background:#F1F7FE; }
+  .col-row .drag-handle { color:var(--n-500); cursor:grab; width:16px; }
+  .col-row .el-checkbox { flex:1; }
+  .col-row .fix-sel { width:96px; }
+  .adv-count { display:inline-block; min-width:16px; height:16px; line-height:16px; text-align:center; background:var(--c-danger); color:#fff; border-radius:8px; font-size:10px; margin-left:5px; padding:0 4px; }
+  .search-card { border:1px solid var(--n-200); border-radius:10px; padding:14px 16px; background:#fff; }
+  .search-card .el-form { margin-bottom:0; }
+  .search-card .el-form-item { margin-bottom:0!important; }
+  .search-card .el-form-item__content { line-height:32px; }
+  .cond-line { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .kpi { display:flex; align-items:center; gap:12px; background:#fff; border:1px solid var(--n-200); border-radius:12px; padding:14px 16px; transition:border-color .15s,box-shadow .15s; }
+  .kpi:hover { border-color:var(--c-primary); }
+  .kpi.on { border-color:var(--c-primary); box-shadow:0 0 0 2px rgba(11,107,217,.12); }
+  .kpi .ic { width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px; }
+  .kpi b { font-size:22px; display:block; line-height:1.2; }
+  .kpi span { font-size:12px; color:var(--n-500); }
+  .brand-title { font-size:15px; font-weight:600; color:var(--n-900); padding-left:10px; border-left:3px solid var(--c-primary); }
+  .drawer-flex .el-drawer__body { display:flex; flex-direction:column; overflow:hidden; }
+  .drawer-flex .d-head { min-height:54px; padding:0 20px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--n-200); font-size:15px; font-weight:600; }
+  .drawer-flex .d-body { flex:1; overflow:auto; padding:18px 20px; }
+  .drawer-flex .d-foot { min-height:58px; border-top:1px solid var(--n-200); display:flex; align-items:center; justify-content:flex-end; gap:10px; padding:10px 20px; }
+  /* tn-drawer 体系：与甲方 TMS 租户管理真实实现同源 */
+  .tn-mask { position:fixed; inset:0; background:var(--mask-bg); z-index:9998; }
+  .tn-drawer { position:fixed; right:0; top:0; bottom:0; background:#fff; box-shadow:var(--shadow-lg); z-index:9999; display:flex; flex-direction:column; }
+  .tn-drawer.sm { width:500px; } .tn-drawer.md { width:720px; } .tn-drawer.lg { width:960px; max-width:96vw; }
+  .tn-dr-head { height:54px; display:flex; align-items:center; gap:10px; padding:0 20px; border-bottom:1px solid var(--n-200); flex-shrink:0; }
+  .tn-dr-head::before { content:""; width:3px; height:16px; background:var(--ts-grad); border-radius:1px; }
+  .tn-dr-head b { font-size:15px; color:var(--n-900); }
+  .tn-dr-head .tn-x { margin-left:auto; color:var(--n-500); cursor:pointer; font-size:18px; background:none; border:none; }
+  .tn-dr-body { flex:1; overflow:auto; padding:16px 20px; }
+  .tn-dr-foot { border-top:1px solid var(--n-200); padding:12px 20px; display:flex; justify-content:flex-end; gap:8px; flex-shrink:0; }
+  .tn-btn { height:32px; padding:0 15px; border:1px solid var(--n-300); border-radius:var(--r-sm); background:#fff; color:var(--n-800); font-size:13px; font-family:var(--font); cursor:pointer; }
+  .tn-btn:hover { border-color:var(--c-primary); color:var(--c-primary); }
+  .tn-form-group { margin:0 0 16px; border:1px solid var(--n-200); border-radius:var(--r-md); padding:16px 20px; }
+  .tn-fg-t { font-size:14px; font-weight:600; color:var(--n-900); padding-bottom:10px; margin-bottom:14px; border-bottom:1px solid var(--n-200); display:flex; align-items:center; gap:8px; }
+  .tn-fg-t::before { content:""; width:3px; height:12px; background:var(--c-primary); border-radius:1px; }
+  .tn-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px 20px; }
+  .tn-field { display:flex; flex-direction:column; gap:6px; }
+  .tn-field.full { grid-column:1/-1; }
+  .tn-field label,.tn-dv label { font-size:13px; color:var(--n-600); }
+  .tn-field label i { color:var(--c-danger); font-style:normal; margin-right:3px; }
+  .tn-ctl { height:34px; border:1px solid var(--n-300); border-radius:var(--r-sm); display:flex; align-items:center; padding:0 10px; font-size:13px; color:var(--n-800); background:#fff; position:relative; }
+  .tn-ctl.has-count { padding-right:52px; }
+  .tn-ctl .count { position:absolute; right:10px; top:50%; transform:translateY(-50%); font-size:11px; color:var(--n-400); pointer-events:none; }
+  .tn-ctl.disabled { background:var(--n-100); color:var(--n-500); }
+  .tn-ctl input,.tn-ctl select { border:none; outline:none; width:100%; font-family:var(--font); font-size:13px; color:var(--n-800); background:transparent; }
+  .tn-aux { font-size:12px; color:var(--n-500); line-height:1.6; }
+  .tn-ta { min-height:64px; border:1px solid var(--n-300); border-radius:var(--r-sm); padding:8px 10px; font-size:13px; position:relative; }
+  .tn-ta textarea { width:100%; height:44px; border:none; outline:none; resize:none; font-family:var(--font); font-size:13px; color:var(--n-800); }
+  .tn-dv { display:flex; flex-direction:column; gap:4px; }
+  .tn-dv .v { font-size:13px; color:var(--n-800); word-break:break-all; text-align:left; }
+  .tn-detail-tabs { display:flex; gap:16px; border-bottom:1px solid var(--n-200); padding:4px 0 0; margin-top:4px; }
+  .tn-detail-tabs .dt { padding:8px 4px; font-size:13px; color:var(--c-primary); border-bottom:2px solid var(--c-primary); font-weight:600; }
+  .tn-tl { list-style:none; padding:0; }
+  .tn-tl li { position:relative; padding:0 0 14px 22px; font-size:13px; color:var(--n-800); }
+  .tn-tl li::before { content:""; position:absolute; left:5px; top:5px; width:8px; height:8px; border-radius:50%; background:var(--c-primary); }
+  .tn-tl li::after { content:""; position:absolute; left:8.5px; top:15px; bottom:0; width:1px; background:var(--n-200); }
+  .tn-tl .tt { color:var(--n-500); font-size:12px; margin-left:8px; }
+  .d-summary { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; padding:14px 16px; background:var(--n-050); border-radius:var(--r-md); margin-bottom:16px; }
+  .d-summary label { font-size:12px; color:var(--n-500); display:block; margin-bottom:4px; }
+  .d-summary div div { font-size:14px; color:var(--n-800); font-weight:600; }
+  .rec-wrap { margin:4px 0 16px; border:1px solid var(--n-200); border-radius:var(--r-md); background:#fff; overflow:hidden; }
+  .rec-tabs { display:flex; gap:4px; padding:0 12px; border-bottom:1px solid var(--n-200); background:var(--n-050); flex-wrap:wrap; }
+  .rec-tab { border:none; background:none; padding:11px 14px; font-size:13px; color:var(--n-600); border-bottom:2px solid transparent; cursor:pointer; }
+  .rec-tab.on { color:var(--c-primary); border-bottom-color:var(--c-primary); font-weight:600; }
+  .rec-badge { font-size:11px; color:var(--n-500); background:#fff; border:1px solid var(--n-200); border-radius:10px; padding:0 6px; margin-left:4px; }
+  .mini-tb { width:100%; border-collapse:collapse; font-size:12px; }
+  .mini-tb th,.mini-tb td { border:1px solid var(--n-200); padding:8px 10px; text-align:left; }
+  .mini-tb th { background:var(--grad-thead); color:var(--n-900); font-weight:600; }
+  .thumb-grid { display:flex; gap:10px; flex-wrap:wrap; }
+  .thumb { border:1px solid var(--n-200); border-radius:var(--r-sm); padding:10px 14px; font-size:12px; color:var(--n-600); background:var(--n-050); }
+  .ocr-box { border:1px dashed var(--n-300); border-radius:var(--r-sm); padding:12px; margin-bottom:14px; }
+  .ocr-head { font-size:13px; font-weight:600; color:var(--n-800); margin-bottom:8px; }
+  .ocr-body { display:flex; align-items:center; gap:12px; }
+  .switch-row { display:flex; align-items:center; gap:10px; font-size:13px; color:var(--n-800); }
+  .tn-ctl.cascader { color:var(--n-600); cursor:pointer; }
+  .io-tip { font-size:13px; color:var(--n-800); background:var(--n-050); border-left:3px solid var(--c-primary); padding:11px 14px; border-radius:6px; margin-bottom:16px; line-height:1.7; }
+  .io-sec { margin-bottom:16px; }
+  .io-sec-t { font-size:13px; font-weight:600; color:var(--n-900); margin-bottom:8px; padding-left:10px; border-left:3px solid var(--c-primary); }
+  .io-ol { margin:0; padding-left:22px; font-size:12px; color:var(--n-600); line-height:1.9; }
+  .io-up { border:1px dashed var(--n-300); border-radius:var(--r-md); min-height:84px; display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--c-primary); cursor:pointer; background:#fff; margin-bottom:8px; }
+  .io-up:hover { border-color:var(--c-primary); background:#F7FAFF; }
+  .io-hint { font-size:12px; color:var(--n-500); margin-bottom:16px; }
+  .io-acts { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .io-ops-hint { font-size:12px; color:var(--n-500); }
+  .io-task-head { display:flex; align-items:center; gap:18px; font-size:13px; color:var(--n-600); margin-bottom:12px; flex-wrap:wrap; }
+  .io-task-head b { color:var(--n-900); }
+  .sw { width:110px; border:1px solid var(--n-200); border-radius:8px; overflow:hidden; font-size:11px; }
+  .sw i { display:block; height:46px; }
+  .sw span { display:block; padding:6px 8px; color:var(--n-600); }
+  .note { font-size:12px; color:var(--n-500); background:var(--n-050); border-left:3px solid var(--c-primary); padding:10px 12px; border-radius:6px; line-height:1.8; margin-top:12px; }
+  .drawer-group { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:9px; }
+  .dg-label { width:70px; flex:none; font-size:12px; color:var(--n-600); font-weight:600; text-align:right; }
+  .desc-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:1px; background:var(--n-200); border:1px solid var(--n-200); border-radius:var(--r-sm); overflow:hidden; }
+  .desc-grid .di { background:#fff; padding:9px 12px; }
+  .desc-grid .di .dt { font-size:12px; color:var(--n-500); margin-bottom:3px; }
+  .desc-grid .di .dd { font-size:13px; color:var(--n-800); text-align:left; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top">
+    <h1>天枢 TMS · 组件库规范</h1>
+    <p>最终一套：样式基准来自客户档案管理实现，组件覆盖补齐业务所需全部类别。所有示例均可点。</p>
+  </div>
+  <div class="layout">
+    <nav class="side">
+      <a href="#s-token">1 色彩与字体</a><a href="#s-btn">2 按钮</a><a href="#s-form">3 表单字段</a>
+      <a href="#s-search">4 查询区</a><a href="#s-table">5 表格分页</a><a href="#s-feedback">6 反馈状态</a>
+      <a href="#s-biz">7 业务公共块</a><a href="#s-more">8 更多组件</a>
+    </nav>
+    <main class="main">
+
+      <section class="sec" id="s-token">
+        <h2>1. 色彩与字体</h2>
+        <div class="tip">所有颜色字号只允许来自令牌。主色默认蓝，语义色锁死。</div>
+        <div class="row">
+          <div class="sw" v-for="t in tokens" :key="t.n"><i :style="{background:t.c}"></i><span>{{t.n}}<br>{{t.c}}</span></div>
+        </div>
+        <div class="note">字号：15px 标题 / 14px 正文 / 13px 控件与表格 / 12px 辅助 / 11px 徽标。字段名称与输入文本同为 13px，字段名称字重 600。</div>
+      </section>
+
+      <section class="sec" id="s-btn">
+        <h2>2. 按钮</h2>
+        <div class="tip">主按钮品牌渐变实心白字，hover 保持渐变只提亮；危险按钮不用渐变；同一屏最多一个主按钮。</div>
+        <div class="row">
+          <el-button type="primary">主操作</el-button><el-button>次操作</el-button><el-button type="primary" plain>次要强调</el-button>
+          <el-button type="danger">危险操作</el-button><el-button type="text">文字按钮</el-button>
+          <el-button type="primary" disabled>禁用</el-button><el-button type="primary" :loading="true">加载中</el-button>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <el-button type="primary" size="mini">mini</el-button><el-button type="primary" size="small">small</el-button>
+          <el-button type="primary">medium</el-button><el-button type="primary" size="large">large</el-button>
+        </div>
+      </section>
+
+      <section class="sec" id="s-form">
+        <h2>3. 表单字段</h2>
+        <div class="tip">字段名称 13px 加粗，输入文本 13px；编号类字段置灰只读；二选一用平铺单选；日期/时间用单个 Range 组件；说明只在字段名称后加叹号，hover 显示，不在输入框下方写 PRD 文字。</div>
+        <div class="grid2">
+          <div class="fitem"><label><i>*</i>客户全称</label><el-input v-model="form.name" placeholder="请输入客户全称" maxlength="50" show-word-limit></el-input></div>
+          <div class="fitem"><label>客户编码<span class="help-i" :class="{on:helpOn.fcode}" @click="toggleHelp('fcode')">?</span><span v-if="helpOn.fcode" class="help-txt">系统生成，建成后不可修改</span></label><el-input value="KH-0001" disabled></el-input></div>
+          <div class="fitem"><label><i>*</i>客户状态</label><el-radio-group v-model="form.status" class="choice2"><el-radio-button label="有效"></el-radio-button><el-radio-button label="停用"></el-radio-button></el-radio-group></div>
+          <div class="fitem"><label>客户类型</label><el-radio-group v-model="form.type" class="choice2"><el-radio-button label="三方物流"></el-radio-button><el-radio-button label="承运商"></el-radio-button></el-radio-group></div>
+          <div class="fitem"><label>签约时间范围（区间控件）</label><el-date-picker v-model="form.range" type="daterange" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" style="width:100%"></el-date-picker></div>
+          <div class="fitem"><label>成立日期（单日期控件）</label><el-date-picker v-model="form.singleDate" type="date" placeholder="选择日期" style="width:100%"></el-date-picker></div>
+          <div class="fitem"><label>状态开关</label><el-switch v-model="form.switch" active-text="启用" inactive-text="停用"></el-switch></div>
+          <div class="fitem" style="grid-column:1/-1"><label>备注</label><el-input type="textarea" :rows="3" maxlength="200" show-word-limit placeholder="选填"></el-input></div>
+        </div>
+        <div class="note">日期与时间继续采用若依版本控件观感：单个 el-date-picker，字体与正文一致；不拆成两个输入框。</div>
+      </section>
+
+      <section class="sec" id="s-search">
+        <h2>4. 查询区</h2>
+        <div class="tip">默认一行关键字 + 搜索/高级搜索/重置；高级搜索带红色角标；已选查询条件以标签显示在关键字输入框下方，点击可移除。</div>
+        <div class="search-card">
+          <el-form :inline="true" @submit.native.prevent>
+            <el-form-item label="关键字">
+              <el-input v-model="keyword" placeholder="支持全部文本与字典标签，多个关键字用逗号分隔" style="width:360px" size="small"></el-input>
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" size="small">搜索</el-button>
+              <el-button size="small" @click="drawerAdv=true">高级搜索<span class="adv-count">{{conditions.length}}</span></el-button>
+              <el-button type="text" size="small" @click="conditions=[]">重置</el-button>
+            </el-form-item>
+          </el-form>
+          <div class="cond-line">
+            <el-tag v-for="c in conditions" :key="c" size="small" closable @close="removeCond(c)">{{c}}</el-tag>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="s-table">
+        <h2>5. 表格与分页</h2>
+        <div class="tip">表头浅蓝渐变且居中；斑马纹默认开启；hover 蓝色高亮优先；选中行浅蓝优先；状态用五色标签；操作按钮不超过 4 个平铺；右上为主按钮操作区；分页含每页条数/总数/跳页。</div>
+        <div class="tbl-head">
+          <span class="brand-title">客户档案列表<span class="cnt">共 {{rows.length}} 条</span></span>
+          <div class="tbl-ops">
+            <el-button type="primary" size="small" icon="el-icon-plus" @click="drawerCreate=true">新增</el-button>
+            <span class="tool-sep"></span>
+            <el-button size="small" icon="el-icon-upload2" @click="drawerIO=true">导入</el-button>
+            <el-button size="small" icon="el-icon-download" @click="$message.success('导出任务已提交，完成后在任务中心下载')">导出</el-button>
+            <span class="tool-sep"></span>
+            <el-button size="small" icon="el-icon-delete" class="btn-danger-plain" @click="dlgDel=true">批量删除</el-button>
+            <span class="tool-sep"></span>
+            <el-button size="small" icon="el-icon-setting" @click="drawerCols=true">列设置</el-button>
+            <el-button size="small" icon="el-icon-refresh" circle title="刷新"></el-button>
+          </div>
+        </div>
+        <el-table :data="rows" size="small" border class="ts-table" style="width:100%">
+          <el-table-column type="selection" width="46" align="center"></el-table-column>
+          <el-table-column type="index" label="序号" width="56" align="center"></el-table-column>
+          <el-table-column prop="name" label="客户全称" min-width="170" align="center"></el-table-column>
+          <el-table-column prop="code" label="客户编码" width="120" align="center"></el-table-column>
+          <el-table-column prop="status" label="状态" width="100" align="center"><template slot-scope="s"><el-tag :type="s.row.tone" size="small">{{s.row.status}}</el-tag></template></el-table-column>
+          <el-table-column label="操作" width="240" align="center"><template slot-scope="s"><span class="ops"><el-button v-for="op in opShown" :key="op.t" type="text" size="mini" :class="op.d?'op-del':'op-edit'" @click="op.t==='删除'?(dlgDel=true):$message.success(op.t)">{{op.t}}</el-button><el-dropdown v-if="opMore.length" size="mini" trigger="click"><el-button type="text" size="mini" class="op-edit">更多<i class="el-icon-arrow-down el-icon--right"></i></el-button><el-dropdown-menu slot="dropdown"><el-dropdown-item v-for="op in opMore" :key="op.t" :class="op.d?'op-del':''" @click.native="op.t==='删除'?(dlgDel=true):$message.success(op.t)">{{op.t}}</el-dropdown-item></el-dropdown-menu></el-dropdown></span></template></el-table-column>
+        </el-table>
+        <div class="ts-pager"><el-pagination background layout="total, sizes, prev, pager, next, jumper" :page-sizes="[10,20,50]" :total="128"></el-pagination></div>
+      </section>
+
+      <section class="sec" id="s-feedback">
+        <h2>6. 反馈与状态</h2>
+        <div class="tip">成功/警告/失败提示统一顶部居中 Toast；删除、放弃修改、冻结确认必须二次确认；空态/加载用文本态。</div>
+        <div class="row">
+          <el-button type="primary" @click="$message.success('保存成功')">成功提示</el-button>
+          <el-button @click="$message.warning('存在未保存修改')">警告提示</el-button>
+          <el-button type="danger" @click="$message.error('保存失败，请检查必填项')">失败提示</el-button>
+          <el-button type="danger" @click="dlgDel=true">删除确认</el-button>
+        </div>
+        <div class="note">加载文案：提交中… / 详情数据加载中…；空态文案：暂无××数据。不引入骨架屏和转圈 spinner。</div>
+      </section>
+
+      <section class="sec" id="s-biz">
+        <h2>7. 业务公共块</h2>
+        <div class="tip"><b>指标卡</b>按状态动态生成、可点击钻取筛选（选中态描边），再点同一张取消；下面是系统用到的<b>各类抽屉</b>（表单类 / 详情类 / 工具类 / 嵌套子抽屉）。</div>
+        <div class="grid4" style="margin-bottom:16px">
+          <div class="kpi" v-for="k in kpis" :key="k.label" :class="{on:activeKpi===k.label}" @click="activeKpi=activeKpi===k.label?'':k.label" style="cursor:pointer"><span class="ic" :style="{background:k.grad}">{{k.icon}}</span><span><b>{{k.count}}</b><span>{{k.label}}</span></span></div>
+        </div>
+        <div class="drawer-group"><span class="dg-label">表单类</span>
+          <el-button type="primary" icon="el-icon-plus" @click="drawerCreate=true">新增抽屉 720</el-button>
+          <el-button icon="el-icon-edit" @click="drawerEdit=true">编辑抽屉 960</el-button>
+        </div>
+        <div class="drawer-group"><span class="dg-label">详情类</span>
+          <el-button icon="el-icon-document" @click="drawerDetail=true">查看详情抽屉 960</el-button>
+        </div>
+        <div class="drawer-group"><span class="dg-label">工具类</span>
+          <el-button icon="el-icon-search" @click="drawerAdv=true">高级搜索抽屉 680</el-button>
+          <el-button icon="el-icon-s-operation" @click="drawerCols=true">列设置抽屉 500</el-button>
+          <el-button icon="el-icon-s-grid" @click="drawerIO=true">导入与任务中心 960</el-button>
+        </div>
+        <div class="drawer-group"><span class="dg-label">嵌套子抽屉</span>
+          <el-button icon="el-icon-tickets" @click="drawerInvoice=true">开票信息抽屉 720</el-button>
+        </div>
+      </section>
+
+      <section class="sec" id="s-more">
+        <h2>8. 更多组件（业务页面会用到）</h2>
+        <div class="tip">客户档案管理没有、但系统必须的组件，统一用同一令牌与同一尺寸体系，不另起风格。</div>
+        <div class="grid2">
+          <div><div class="fitem"><label>可搜索下拉</label><el-select v-model="more.select" filterable placeholder="请选择"><el-option label="恒达运输" value="1"></el-option><el-option label="宏远物流" value="2"></el-option></el-select></div></div>
+          <div><div class="fitem"><label>级联选择</label><el-cascader v-model="more.region" :options="regions" placeholder="请选择省市区" style="width:100%"></el-cascader></div></div>
+          <div><div class="fitem"><label>树形选择</label><el-tree :data="tree" default-expand-all show-checkbox></el-tree></div></div>
+          <div><div class="fitem"><label>时间选择</label><el-time-picker v-model="more.time" placeholder="选择时间" style="width:100%"></el-time-picker></div></div>
+          <div><div class="fitem"><label>数字输入</label><el-input-number v-model="more.num" :min="1" :max="9999"></el-input-number></div></div>
+          <div><div class="fitem"><label>滑块</label><el-slider v-model="more.slider"></el-slider></div></div>
+          <div><div class="fitem"><label>评分</label><el-rate v-model="more.rate"></el-rate></div></div>
+          <div><div class="fitem"><label>上传</label><el-upload action="#" :auto-upload="false"><el-button size="small">选择文件</el-button></el-upload></div></div>
+        </div>
+        <div style="margin-top:18px"><div class="fitem"><label>页签 / 步骤 / 时间线 / 进度</label>
+          <el-tabs v-model="more.tab"><el-tab-pane label="基本信息" name="a"></el-tab-pane><el-tab-pane label="联系信息" name="b"></el-tab-pane></el-tabs>
+          <el-steps :active="1" finish-status="success" style="margin:16px 0"><el-step title="创建"></el-step><el-step title="审核"></el-step><el-step title="完成"></el-step></el-steps>
+          <el-timeline><el-timeline-item timestamp="2026-11-24" placement="top">创建档案</el-timeline-item><el-timeline-item timestamp="2026-11-23" placement="top">提交审核</el-timeline-item></el-timeline>
+          <el-progress :percentage="72" style="margin-top:12px"></el-progress>
+        </div></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 高级搜索抽屉：字段 + 操作符 + 值（黄金件固定条件行） -->
+  <el-drawer title="高级搜索" :visible.sync="drawerAdv" size="680px">
+    <div class="d-bd pad" style="padding:0 20px 20px">
+      <div class="cs-tip">条件行由列设置的可见列派生；按字段类型给出操作符，值为空的行不参与查询。</div>
+      <div class="adv-row" v-for="r in advRows" :key="r.k">
+        <span class="adv-label" :title="r.label">{{r.label}}</span>
+        <el-select v-model="r.op" size="small" :disabled="r.ops.length===1"><el-option v-for="o in r.ops" :key="o" :label="o" :value="o"></el-option></el-select>
+        <div class="adv-vals">
+          <template v-if="r.op==='为空'||r.op==='不为空'"><span class="adv-hint">（无需输入值）</span></template>
+          <template v-else-if="r.type==='date'&&r.op==='介于'"><el-date-picker v-model="r.range" type="daterange" size="small" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" style="width:100%"></el-date-picker></template>
+          <template v-else-if="r.op==='介于'"><el-input v-model="r.v" size="small" :type="r.type==='number'?'number':'text'" placeholder="起始值"></el-input><span class="to">至</span><el-input v-model="r.v2" size="small" :type="r.type==='number'?'number':'text'" placeholder="结束值"></el-input></template>
+          <template v-else-if="r.type==='enum'"><el-select v-model="r.v" size="small" placeholder="请选择"><el-option v-for="d in r.dict" :key="d" :label="d" :value="d"></el-option></el-select></template>
+          <template v-else-if="r.type==='date'"><el-date-picker v-model="r.v" type="date" size="small" placeholder="选择日期" style="width:100%"></el-date-picker></template>
+          <template v-else><el-input v-model="r.v" size="small" :type="r.type==='number'?'number':'text'" placeholder="请输入值"></el-input></template>
+        </div>
+        <el-button type="text" icon="el-icon-close" class="adv-clear" title="清空本行" @click="clearAdvRow(r)"></el-button>
+      </div>
+    </div>
+    <div class="d-ft" style="position:absolute;bottom:0;left:0;right:0;padding:14px 20px;border-top:1px solid var(--n-200);display:flex;justify-content:flex-end;gap:10px;background:#fff">
+      <el-button @click="resetAdv">重置</el-button><el-button type="primary" @click="applyAdv">查询</el-button>
+    </div>
+  </el-drawer>
+
+  <!-- 列设置抽屉：锁定列 + 业务列拖拽/显隐/冻结 + 恢复默认 -->
+  <el-drawer title="列设置" :visible.sync="drawerCols" size="500px">
+    <div style="padding:0 20px 20px">
+      <div class="cs-tip">业务列可拖拽排序、勾选显隐、下拉改冻结；三个锁定列恒显示恒冻结，不参与配置，点「确认」后生效。</div>
+      <div class="lock-title">锁定列 · 不参与配置</div>
+      <div class="lock-row" v-for="l in lockedCols" :key="l.name"><el-checkbox v-model="lockChecked" disabled></el-checkbox><span class="cname">{{l.name}}</span><span class="lock-tag">{{l.side}}</span><span class="lock-tag">锁定</span></div>
+      <div class="lock-sep"></div>
+      <div class="lock-title">业务列 · 可拖拽 / 显隐 / 冻结</div>
+      <div class="col-row" v-for="(c,i) in cols" :key="c.name" draggable="true" @dragstart="dragCol(i)" @dragover.prevent @drop="dropCol(i)">
+        <span class="drag-handle" title="拖拽调整顺序">⠿</span>
+        <el-checkbox v-model="c.on">{{c.name}}</el-checkbox>
+        <el-select v-model="c.fixed" size="mini" class="fix-sel"><el-option label="不固定" value=""></el-option><el-option label="左固定" value="left"></el-option><el-option label="右固定" value="right"></el-option></el-select>
+      </div>
+    </div>
+    <div style="position:absolute;bottom:0;left:0;right:0;padding:14px 20px;border-top:1px solid var(--n-200);display:flex;justify-content:flex-end;gap:10px;background:#fff">
+      <el-button @click="drawerCols=false">取消</el-button><el-button @click="dlgReset=true">恢复默认</el-button><el-button type="primary" @click="applyCols">确认</el-button>
+    </div>
+  </el-drawer>
+
+  <!-- 导入与任务中心（按客户档案黄金件：固定 Tab 顺序 + 6 段导入说明 + 任务中心 10 列五态） -->
+  <div v-if="drawerIO" class="tn-mask" @click="drawerIO=false"></div>
+  <div v-if="drawerIO" class="tn-drawer lg">
+    <div class="tn-dr-head"><b>导入 / 任务中心</b><button class="tn-x" @click="drawerIO=false">×</button></div>
+    <div class="tn-dr-body">
+      <el-tabs v-model="ioTab">
+        <el-tab-pane label="导入客户" name="import">
+          <div class="io-tip">{{ioCfg.tip}}</div>
+          <div class="io-sec"><div class="io-sec-t">填写要求</div><ol class="io-ol"><li v-for="(f,i) in ioCfg.fill" :key="i">{{f}}</li></ol></div>
+          <div class="io-sec"><div class="io-sec-t">校验规则</div><table class="mini-tb"><thead><tr><th>字段 / 列</th><th>规则</th><th>不通过时</th></tr></thead><tbody><tr v-for="(r,i) in ioCfg.rules" :key="i"><td>{{r[0]}}</td><td>{{r[1]}}</td><td>{{r[2]}}</td></tr></tbody></table></div>
+          <div class="io-sec"><div class="io-sec-t">模板说明「下载模板前，先看这几条」</div><ol class="io-ol"><li v-for="(t,i) in ioCfg.tpl" :key="i">{{t}}</li></ol></div>
+          <div class="io-sec io-up" @click="$message.info('模拟选择 Excel 文件')">点击选择 Excel 文件<input type="file" accept=".xlsx,.xls" style="display:none" /></div>
+          <div class="io-hint">仅支持 .xlsx / .xls，不支持 .csv；单次最多 5 万行。</div>
+          <div class="io-acts"><el-button icon="el-icon-download" @click="$message.success('已下载最新导入模板')">下载导入模板</el-button><el-button type="primary" icon="el-icon-upload2" @click="$message.success('导入任务已提交，请到任务中心查看')">开始导入</el-button><span class="io-ops-hint">模板每次下载都是最新的，能选的列自带下拉</span></div>
+        </el-tab-pane>
+        <el-tab-pane label="任务中心" name="tasks">
+          <div class="io-task-head"><span>任务类型：<b>仅导入</b></span><span>当前范围：<b>客户档案 · 仅导入</b></span><el-checkbox v-model="ioAuto" size="small">自动刷新状态</el-checkbox></div>
+          <el-table :data="tasks" size="small" border class="ts-table">
+            <el-table-column prop="no" label="任务号" width="120" align="center"></el-table-column>
+            <el-table-column prop="type" label="任务类型" width="100" align="center"></el-table-column>
+            <el-table-column prop="status" label="状态" width="100" align="center"><template slot-scope="s"><el-tag :type="s.row.tone" size="small">{{s.row.status}}</el-tag></template></el-table-column>
+            <el-table-column prop="total" label="总数" width="70" align="center"></el-table-column>
+            <el-table-column prop="ok" label="成功" width="70" align="center"></el-table-column>
+            <el-table-column prop="fail" label="失败" width="70" align="center"></el-table-column>
+            <el-table-column prop="file" label="文件名" min-width="150" align="center"></el-table-column>
+            <el-table-column prop="by" label="操作人" width="90" align="center"></el-table-column>
+            <el-table-column prop="time" label="创建时间" width="150" align="center"></el-table-column>
+            <el-table-column label="操作" width="80" align="center"><template><el-button type="text" size="mini" class="op-edit">下载</el-button></template></el-table-column>
+          </el-table>
+          <div class="ts-pager"><el-pagination background layout="total,sizes,prev,pager,next" :total="3"></el-pagination></div>
+        </el-tab-pane>
+      </el-tabs>
+    </div>
+  </div>
+
+  <!-- 开票信息抽屉（flex 三段，修复错位） -->
+  <el-drawer :visible.sync="drawerInvoice" size="720px" :with-header="false" class="drawer-flex">
+    <div class="d-head"><span class="brand-title">新增开票信息</span><el-button type="text" icon="el-icon-close" @click="drawerInvoice=false"></el-button></div>
+    <div class="d-body"><div class="grid2"><div class="fitem"><label><i>*</i>开票抬头</label><el-input placeholder="请输入开票抬头"></el-input></div><div class="fitem"><label>纳税人识别号</label><el-input placeholder="请输入识别号"></el-input></div></div></div>
+    <div class="d-foot"><el-button @click="drawerInvoice=false">取消</el-button><el-button type="primary" @click="drawerInvoice=false">确定</el-button></div>
+  </el-drawer>
+
+  <!-- 编辑抽屉（tn-drawer lg，按客户档案黄金件补齐 OCR/级联/开关分组/开票子表） -->
+  <div v-if="drawerEdit" class="tn-mask" @click="drawerEdit=false"></div>
+  <div v-if="drawerEdit" class="tn-drawer lg">
+    <div class="tn-dr-head"><b>编辑 · 华东物流有限公司</b><button class="tn-x" @click="drawerEdit=false">×</button></div>
+    <div class="tn-dr-body">
+      <div class="tn-form-group"><div class="tn-fg-t">基本信息</div>
+        <div class="ocr-box"><div class="ocr-head">⬆ 上传营业执照自动填单</div><div class="ocr-body"><div class="thumb">选择图片</div><span style="font-size:12px;color:var(--n-500)">支持 jpg / png，识别后自动回填，结果可修改</span></div></div>
+        <div class="tn-form-grid">
+          <div class="tn-field"><label><i>*</i>客户全称<span class="help-i" :class="{on:helpOn.eName}" @click="toggleHelp('eName')">?</span><span v-if="helpOn.eName" class="help-txt">如需变更请走列表行内「更名」按钮</span></label><div class="tn-ctl disabled has-count"><input value="华东物流有限公司" disabled /><span class="count">8/200</span></div></div>
+          <div class="tn-field"><label><i>*</i>客户简称</label><div class="tn-ctl has-count"><input value="华东物流" maxlength="100" /><span class="count">4/100</span></div></div>
+          <div class="tn-field"><label>所属行业</label><div class="tn-ctl"><select><option>公路运输</option><option>仓储物流</option></select></div></div>
+          <div class="tn-field"><label>客户等级</label><div class="tn-ctl"><select><option>B类</option><option>A类</option></select></div></div>
+          <div class="tn-field"><label>客户类型</label><div class="tn-ctl"><select><option>直客</option><option>渠道客户</option></select></div></div>
+        </div>
+      </div>
+      <div class="tn-form-group"><div class="tn-fg-t">工商注册信息</div>
+        <div class="tn-form-grid">
+          <div class="tn-field"><label><i>*</i>统一社会信用代码<span class="help-i" :class="{on:helpOn.eCode}" @click="toggleHelp('eCode')">?</span><span v-if="helpOn.eCode" class="help-txt">18 位数字与大写字母，全局唯一</span></label><div class="tn-ctl has-count"><input value="91120100MA05XXXXX1" maxlength="50" /><span class="count">18/50</span></div></div>
+          <div class="tn-field"><label>法人</label><div class="tn-ctl"><input value="李建国" /></div></div>
+          <div class="tn-field"><label>注册地址-省/市/区</label><div class="tn-ctl cascader">天津市 / 天津市 / 和平区</div></div>
+          <div class="tn-field"><label>注册地址-详细地址</label><div class="tn-ctl"><input value="南京路 100 号" /></div></div>
+        </div>
+      </div>
+      <div class="tn-form-group"><div class="tn-fg-t">联系信息</div>
+        <div class="tn-form-grid">
+          <div class="tn-field"><label><i>*</i>业务联系人</label><div class="tn-ctl"><input value="张伟" /></div></div>
+          <div class="tn-field"><label><i>*</i>业务联系电话</label><div class="tn-ctl"><input value="13800000000" /></div></div>
+          <div class="tn-field"><label>业务联系邮箱</label><div class="tn-ctl"><input value="zhang@huadong.com" /></div></div>
+        </div>
+      </div>
+      <div class="tn-form-group"><div class="tn-fg-t">账期信息<span class="help-i" :class="{on:helpOn.eAcct}" @click="toggleHelp('eAcct')">?</span><span v-if="helpOn.eAcct" class="help-txt">账期组内字段需全填或全空；关闭时不参与校验与提交。</span></div>
+        <div class="switch-row"><el-switch v-model="editAcctOn"></el-switch><span>启用账期管理 · 开启后可配置账期参数</span></div>
+        <div class="tn-form-grid" v-if="editAcctOn" style="margin-top:10px">
+          <div class="tn-field"><label>对账账期（天）<span class="help-i" :class="{on:helpOn.eAcctDays}" @click="toggleHelp('eAcctDays')">?</span><span v-if="helpOn.eAcctDays" class="help-txt">正整数 1–999</span></label><div class="tn-ctl"><input value="30" type="number" /></div></div>
+          <div class="tn-field"><label>每月最晚对账日<span class="help-i" :class="{on:helpOn.eAcctDay}" @click="toggleHelp('eAcctDay')">?</span><span v-if="helpOn.eAcctDay" class="help-txt">取值 1–28</span></label><div class="tn-ctl"><input value="25" type="number" /></div></div>
+          <div class="tn-field"><label>开票账期（天）</label><div class="tn-ctl"><input value="15" type="number" /></div></div>
+          <div class="tn-field"><label>回款账期（天）</label><div class="tn-ctl"><input value="30" type="number" /></div></div>
+        </div>
+      </div>
+      <div class="tn-form-group"><div class="tn-fg-t">授信信息</div>
+        <div class="switch-row"><el-switch v-model="editCreditOn"></el-switch><span>启用信用额度 · 开启后可配置额度参数</span></div>
+        <div class="tn-form-grid" v-if="editCreditOn" style="margin-top:10px">
+          <div class="tn-field"><label>额度类型</label><div class="tn-ctl"><select><option>按金额</option><option>按吨</option></select></div></div>
+          <div class="tn-field"><label>发货额度</label><div class="tn-ctl"><input value="500000" type="number" /></div></div>
+        </div>
+      </div>
+      <div class="tn-form-group"><div class="tn-fg-t">开票信息</div>
+        <table class="mini-tb"><thead><tr><th>纳税人名称</th><th>纳税人识别号</th><th>是否专票</th><th>银行账号</th><th>操作</th></tr></thead><tbody><tr><td>华东物流有限公司</td><td>91120100MA05XXXXX1</td><td>专票</td><td>022-12345678</td><td><el-button type="text" size="mini">编辑</el-button><el-button type="text" size="mini" class="op-del">删除</el-button></td></tr></tbody></table>
+        <el-button size="mini" icon="el-icon-plus" style="margin-top:10px" @click="drawerInvoice=true">新增开票信息</el-button>
+      </div>
+    </div>
+    <div class="tn-dr-foot"><button class="tn-btn" @click="drawerEdit=false">取消</button><el-button type="primary" @click="drawerEdit=false">保存</el-button></div>
+  </div>
+
+  <!-- 新增抽屉（tn-drawer md，分组卡片 + 编号置灰 + 字符计数） -->
+  <div v-if="drawerCreate" class="tn-mask" @click="drawerCreate=false"></div>
+  <div v-if="drawerCreate" class="tn-drawer md">
+    <div class="tn-dr-head"><b>新增客户档案</b><button class="tn-x" @click="drawerCreate=false">×</button></div>
+    <div class="tn-dr-body">
+      <div class="tn-form-group"><div class="tn-fg-t">基本信息</div>
+        <div class="tn-form-grid">
+          <div class="tn-field"><label><i>*</i>客户编码<span class="help-i" :class="{on:helpOn.cCode}" @click="toggleHelp('cCode')">?</span><span v-if="helpOn.cCode" class="help-txt">集团内部分公司编号，建后不可改</span></label><div class="tn-ctl disabled has-count"><input value="KH-0001" disabled /><span class="count">7/32</span></div></div>
+          <div class="tn-field"><label><i>*</i>客户全称</label><div class="tn-ctl has-count"><input v-model="createForm.name" maxlength="40" placeholder="请输入分公司全称" /><span class="count">{{(createForm.name||'').length}}/40</span></div></div>
+          <div class="tn-field"><label><i>*</i>联系人</label><div class="tn-ctl has-count"><input v-model="createForm.contact" maxlength="20" placeholder="请输入联系人姓名" /><span class="count">{{(createForm.contact||'').length}}/20</span></div></div>
+          <div class="tn-field"><label><i>*</i>联系手机</label><div class="tn-ctl has-count"><input v-model="createForm.mobile" maxlength="11" placeholder="11 位手机号" /><span class="count">{{(createForm.mobile||'').length}}/11</span></div></div>
+          <div class="tn-field"><label><i>*</i>客户类型<span class="help-i" :class="{on:helpOn.cType}" @click="toggleHelp('cType')">?</span><span v-if="helpOn.cType" class="help-txt">该客户可用的业务类型</span></label><div class="tn-ctl"><select v-model="createForm.type"><option>三方物流</option><option>承运商</option></select></div></div>
+        </div>
+      </div>
+      <div class="tn-form-group"><div class="tn-fg-t">客户配置</div>
+        <div class="tn-form-grid">
+          <div class="tn-field"><label>账号额度</label><div class="tn-ctl"><input v-model="createForm.accountCount" type="number" min="1" placeholder="该客户可开账号上限，如 500" /></div></div>
+          <div class="tn-field"><label>过期时间<span class="help-i" :class="{on:helpOn.cExpire}" @click="toggleHelp('cExpire')">?</span><span v-if="helpOn.cExpire" class="help-txt">默认长期，仅主动设置才到期回收</span></label><div class="tn-ctl"><input v-model="createForm.expireDate" type="date" /></div></div>
+          <div class="tn-field full"><label>备注</label><div class="tn-ta"><textarea v-model="createForm.remark" maxlength="200" placeholder="选填，最多 200 字"></textarea><span class="tn-aux">{{(createForm.remark||'').length}}/200</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="tn-dr-foot"><button class="tn-btn" @click="drawerCreate=false">取消</button><el-button type="primary" @click="drawerCreate=false;$message.success('客户已创建')">确定</el-button></div>
+  </div>
+
+  <!-- 详情抽屉（tn-drawer lg，分组只读网格 + 操作记录时间线，对齐租户管理） -->
+  <div v-if="drawerDetail" class="tn-mask" @click="drawerDetail=false"></div>
+  <div v-if="drawerDetail" class="tn-drawer lg">
+    <div class="tn-dr-head"><b>华东物流有限公司</b><span style="margin-left:6px"><el-tag type="success" size="small">有效</el-tag></span><button class="tn-x" @click="drawerDetail=false">×</button></div>
+    <div class="tn-dr-body">
+      <!-- summary 三栏 -->
+      <div class="d-summary">
+        <div><label>客户编码</label><div>KH-0001</div></div>
+        <div><label>客户状态</label><div><el-tag type="success" size="small">有效</el-tag></div></div>
+        <div><label>首次签约时间</label><div>2020-06-18</div></div>
+      </div>
+      <!-- 业务化分组 -->
+      <div class="tn-form-group"><div class="tn-fg-t">基本信息</div>
+        <div class="tn-form-grid">
+          <div class="tn-dv"><label>客户编码</label><div class="v">KH-0001</div></div>
+          <div class="tn-dv"><label>客户全称</label><div class="v">华东物流有限公司</div></div>
+          <div class="tn-dv"><label>客户简称</label><div class="v">华东物流</div></div>
+          <div class="tn-dv"><label>客户状态</label><div class="v"><el-tag type="success" size="small">有效</el-tag></div></div>
+          <div class="tn-dv"><label>首次签约时间</label><div class="v">2020-06-18</div></div>
+          <div class="tn-dv"><label>所属行业</label><div class="v">公路运输</div></div>
+          <div class="tn-dv"><label>客户等级</label><div class="v">B类</div></div>
+          <div class="tn-dv"><label>客户类型</label><div class="v">直客</div></div>
+        </div>
+      </div>
+      <div class="tn-form-group"><div class="tn-fg-t">工商注册信息</div>
+        <div class="tn-form-grid">
+          <div class="tn-dv"><label>统一社会信用代码</label><div class="v">91120100MA05XXXXX1</div></div>
+          <div class="tn-dv"><label>法人</label><div class="v">李建国</div></div>
+          <div class="tn-dv"><label>注册地址</label><div class="v">天津市 / 天津市 / 和平区</div></div>
+          <div class="tn-dv"><label>注册地址-详细</label><div class="v">南京路 100 号</div></div>
+          <div class="tn-dv"><label>注册电话</label><div class="v">022-88888888</div></div>
+        </div>
+      </div>
+      <div class="tn-form-group"><div class="tn-fg-t">联系信息</div>
+        <div class="tn-form-grid">
+          <div class="tn-dv"><label>业务联系人</label><div class="v">张伟</div></div>
+          <div class="tn-dv"><label>业务联系电话</label><div class="v">13800000000</div></div>
+          <div class="tn-dv"><label>业务联系邮箱</label><div class="v">zhang@huadong.com</div></div>
+        </div>
+      </div>
+      <div class="tn-form-group"><div class="tn-fg-t">账期信息</div>
+        <div class="tn-form-grid">
+          <div class="tn-dv"><label>启用账期管理</label><div class="v"><el-tag type="success" size="small">已启用</el-tag></div></div>
+          <div class="tn-dv"><label>对账账期（天）</label><div class="v">30</div></div>
+          <div class="tn-dv"><label>每月最晚对账日</label><div class="v">25</div></div>
+          <div class="tn-dv"><label>开票账期（天）</label><div class="v">15</div></div>
+        </div>
+      </div>
+      <div class="tn-form-group"><div class="tn-fg-t">授信信息</div>
+        <div class="tn-form-grid">
+          <div class="tn-dv"><label>启用信用额度</label><div class="v"><el-tag type="success" size="small">已启用</el-tag></div></div>
+          <div class="tn-dv"><label>额度类型</label><div class="v">按金额</div></div>
+          <div class="tn-dv"><label>发货额度</label><div class="v">¥ 500,000 万元</div></div>
+        </div>
+      </div>
+      <!-- 记录类 Tab -->
+      <div class="rec-wrap">
+        <div class="rec-tabs">
+          <button class="rec-tab" :class="{on:detailTab==='invoice'}" @click="detailTab='invoice'">开票信息 <span class="rec-badge">1</span></button>
+          <button class="rec-tab" :class="{on:detailTab==='former'}" @click="detailTab='former'">历史名称 <span class="rec-badge">1</span></button>
+          <button class="rec-tab" :class="{on:detailTab==='attach'}" @click="detailTab='attach'">附件图片 <span class="rec-badge">2</span></button>
+          <button class="rec-tab" :class="{on:detailTab==='audit'}" @click="detailTab='audit'">创建审计 / 操作日志 <span class="rec-badge">3</span></button>
+        </div>
+        <div style="padding:14px 16px">
+          <div v-if="detailTab==='invoice'"><table class="mini-tb"><thead><tr><th>纳税人名称</th><th>纳税人识别号</th><th>是否专票</th><th>银行账号</th></tr></thead><tbody><tr><td>华东物流有限公司</td><td>91120100MA05XXXXX1</td><td>专票</td><td>022-12345678</td></tr></tbody></table></div>
+          <div v-if="detailTab==='former'"><table class="mini-tb"><thead><tr><th>原客户全称</th><th>名称生效日</th><th>变更人</th></tr></thead><tbody><tr><td>华东运输队</td><td>2022-01-01</td><td>张伟</td></tr></tbody></table></div>
+          <div v-if="detailTab==='attach'"><div class="thumb-grid"><div class="thumb">营业执照.png</div><div class="thumb">开票资料.png</div></div></div>
+          <div v-if="detailTab==='audit'"><ul class="tn-tl"><li>客户创建 <span class="tt">2020-06-18 10:22 · 系统</span></li><li>管理员账号随创建生成 <span class="tt">2020-06-18 10:22 · 系统</span></li><li>当前状态：有效 <span class="tt">2020-06-18 10:22 · 系统</span></li></ul></div>
+        </div>
+      </div>
+    </div>
+    <div class="tn-dr-foot"><button class="tn-btn" @click="drawerDetail=false">关闭</button></div>
+  </div>
+
+  <el-dialog title="确认删除" :visible.sync="dlgDel" width="420px"><p>删除后不可恢复，确定继续吗？</p><span slot="footer"><el-button @click="dlgDel=false">取消</el-button><el-button type="danger" @click="dlgDel=false">确认删除</el-button></span></el-dialog>
+
+  <el-dialog title="恢复默认列配置" :visible.sync="dlgReset" width="420px"><p>将清除当前的列显隐、顺序与冻结设置，恢复为系统默认。是否继续？</p><span slot="footer"><el-button @click="dlgReset=false">取消</el-button><el-button type="primary" @click="restoreCols">确定</el-button></span></el-dialog>
+</div>
+
+<script src="/prototype-kit/legacy-ui/vendor/vue.min.js"></script>
+<script src="/prototype-kit/legacy-ui/vendor/element-ui.js"></script>
+<script>
+new Vue({
+  el:'#app',
+  data:{
+    tokens:[{n:'主色',c:'var(--c-primary)'},{n:'渐变',c:'var(--ts-grad)'},{n:'成功',c:'var(--c-ok)'},{n:'警告',c:'var(--c-warn)'},{n:'危险',c:'var(--c-danger)'},{n:'文字',c:'var(--n-900)'},{n:'次文字',c:'var(--n-600)'},{n:'边框',c:'var(--n-300)'}],
+    form:{name:'华东物流有限公司',status:'有效',type:'三方物流',range:[],singleDate:'',switch:true},
+    keyword:'',conditions:['客户状态：有效','客户类型：三方物流'],
+    rows:[{name:'华东物流有限公司',code:'KH-0001',status:'有效',tone:'success'},{name:'华南供应链有限公司',code:'KH-0002',status:'待审核',tone:'warning'},{name:'西北仓储有限公司',code:'KH-0003',status:'停用',tone:'info'}],
+    drawerAdv:false,drawerCols:false,drawerIO:false,drawerInvoice:false,drawerEdit:false,drawerCreate:false,drawerDetail:false,dlgDel:false,dlgReset:false,
+    createForm:{name:'',status:'有效',type:'三方物流',contact:'',mobile:'',accountCount:500,expireDate:'2099-12-31',remark:''},
+    detailTab:'invoice',
+    helpOn:{},
+    editAcctOn:true,editCreditOn:true,
+    activeKpi:'',
+    kpis:[{label:'全部',count:128,grad:'var(--grad-blue)',icon:'◎'},{label:'有效',count:96,grad:'var(--grad-green)',icon:'✓'},{label:'待处理',count:18,grad:'var(--grad-orange)',icon:'◷'},{label:'异常',count:14,grad:'var(--grad-red)',icon:'!'}],
+    opActs:[{t:'修改',d:false},{t:'更名',d:false},{t:'停用',d:false},{t:'查看账户',d:false},{t:'分配人员',d:false},{t:'导出档案',d:false},{t:'删除',d:true}],
+    lockChecked:true,
+    lockedCols:[{name:'选择列',side:'左固定'},{name:'序号列',side:'左固定'},{name:'操作列',side:'右固定'}],
+    cols:[
+      {name:'客户全称',on:true,fixed:'',type:'text',dict:[],ops:['包含','等于','不包含','不等于','为空','不为空']},
+      {name:'客户编码',on:true,fixed:'',type:'text',dict:[],ops:['包含','等于','不包含','不等于','为空','不为空']},
+      {name:'客户状态',on:true,fixed:'',type:'enum',dict:['有效','待审核','停用'],ops:['等于']},
+      {name:'客户类型',on:true,fixed:'',type:'enum',dict:['三方物流','承运商'],ops:['等于']},
+      {name:'统一社会信用代码',on:false,fixed:'',type:'text',dict:[],ops:['包含','等于','不包含','不等于','为空','不为空']},
+      {name:'首次签约时间',on:true,fixed:'',type:'date',dict:[],ops:['介于','等于','大于','小于','为空','不为空']}
+    ],
+    advRows:[],
+    ioTab:'import',ioAuto:true,
+    ioCfg:{
+      tip:'一次导入最多 5 万条；导入为异步任务，提交后到「任务中心」查看结果与错误明细；系统按统一社会信用代码去重，重复行跳过并在错误明细中列出。',
+      fill:[
+        '每次导入会先全表校验；任一必填项为空、格式错误或客户全称重复，该行不入库。',
+        '客户编号可以为空：留空时按「客户编码生成规则」自动生成；已存在编号的行按更新处理。',
+        '客户类型、所属行业、客户级别若不填，统一置为默认值，不参与更新。',
+        '省 / 市 / 区按行政区域字典精确匹配；非标准名称直接报错，不自动匹配相似名称。',
+        '日期格式仅接受 YYYY-MM-DD；Excel 日期需转成文本，否则可能识别成 1900 年。',
+        '手机号 / 邮箱不做唯一性校验，只做格式校验。',
+        '状态字典值（新建 / 跟进中 / 已成交 / 已搁置）必须与系统完全一致，否则报错。',
+        '每次导入会在「导入历史」生成一条记录，可追溯操作人、时间与结果。'
+      ],
+      rules:[
+        ['客户编号','选填，已存在则更新','格式非法报错'],
+        ['客户全称','必填','为空则该行报错，不入库'],
+        ['客户类型/行业/级别','选填，空置默认值','字典值不匹配报错'],
+        ['省/市/区','必填，精确匹配','非标准名称报错'],
+        ['详细地址','选填','超长截断至 200 字'],
+        ['成立日期','选填，YYYY-MM-DD','格式非法报错'],
+        ['手机/邮箱','选填，仅格式校验','格式非法报错'],
+        ['客户状态','必填，字典值','非字典值报错']
+      ],
+      tpl:[
+        '第 1 行为表头，请勿修改表头文字与顺序，否则系统无法识别列。',
+        '带下拉的列请从模板下拉选择，手工输入的值若不在字典内会校验失败。',
+        '模板每次下载都是最新版，请勿使用历史模板文件。'
+      ]
+    },
+    tasks:[
+      {no:'IMP-26001',type:'导入',status:'已完成',tone:'success',total:120,ok:118,fail:2,file:'客户导入_20261124.xlsx',by:'张伟',time:'2026-11-24 10:22'},
+      {no:'IMP-26002',type:'导入',status:'导入中',tone:'info',total:800,ok:320,fail:0,file:'客户批量更新.xlsx',by:'李娜',time:'2026-11-24 09:15'},
+      {no:'IMP-26003',type:'导入',status:'失败',tone:'danger',total:50,ok:0,fail:50,file:'错误模板.xlsx',by:'王强',time:'2026-11-23 16:40'}
+    ],
+    more:{select:'',region:[],time:'',num:1,slider:40,rate:0,tab:'a'},
+    regions:[{label:'天津市',value:'tj',children:[{label:'天津市',value:'tjs',children:[{label:'和平区',value:'hp'}]}]}],
+    tree:[{label:'三方TMS',children:[{label:'客户管理'},{label:'项目管理'}]}],
+    dragIdx:-1
+  },
+  computed:{
+    opShown:function(){return this.opActs.length<=4?this.opActs:this.opActs.slice(0,3)},
+    opMore:function(){return this.opActs.length<=4?[]:this.opActs.slice(3)}
+  },
+  watch:{
+    drawerAdv:function(open){if(open)this.buildAdvRows()},
+    cols:{deep:true,handler:function(){if(this.drawerAdv)this.buildAdvRows()}}
+  },
+  methods:{
+    toggleHelp:function(k){this.$set(this.helpOn,k,!this.helpOn[k]);},
+    removeCond:function(c){this.conditions=this.conditions.filter(function(x){return x!==c})},
+    buildAdvRows:function(){
+      this.advRows=this.cols.filter(function(c){return c.on}).map(function(c){
+        return {k:c.name,label:c.name,type:c.type,dict:c.dict,ops:c.ops,op:c.ops[0],v:'',v2:'',range:[]};
+      });
+    },
+    clearAdvRow:function(r){r.v='';r.v2='';r.range=[];r.op=r.ops[0];},
+    resetAdv:function(){this.buildAdvRows();this.conditions=[];},
+    applyAdv:function(){
+      this.conditions=this.advRows.filter(function(r){return r.v||r.v2||(r.range&&r.range.length)||r.op==='为空'||r.op==='不为空'}).map(function(r){var val=r.range&&r.range.length?(r.range[0]+' 至 '+r.range[1]):((r.v||'')+(r.v2?' 至 '+r.v2:''));return r.label+' '+r.op+(val?' '+val:'');});
+      this.drawerAdv=false;
+      this.$message.success('已应用 '+this.conditions.length+' 条筛选条件');
+    },
+    applyCols:function(){this.drawerCols=false;this.$message.success('列设置已生效，高级搜索条件行已同步');},
+    restoreCols:function(){
+      this.cols=[{name:'客户全称',on:true,fixed:'',type:'text',dict:[],ops:['包含','等于','不包含','不等于','为空','不为空']},{name:'客户编码',on:true,fixed:'',type:'text',dict:[],ops:['包含','等于','不包含','不等于','为空','不为空']},{name:'客户状态',on:true,fixed:'',type:'enum',dict:['有效','待审核','停用'],ops:['等于']},{name:'客户类型',on:true,fixed:'',type:'enum',dict:['三方物流','承运商'],ops:['等于']},{name:'统一社会信用代码',on:false,fixed:'',type:'text',dict:[],ops:['包含','等于','不包含','不等于','为空','不为空']},{name:'首次签约时间',on:true,fixed:'',type:'date',dict:[],ops:['介于','等于','大于','小于','为空','不为空']}];
+      this.dlgReset=false;this.$message.success('已恢复默认列配置');
+    },
+    dragCol:function(i){this.dragIdx=i;},
+    dropCol:function(i){
+      if(this.dragIdx<0||this.dragIdx===i)return;
+      var c=this.cols.splice(this.dragIdx,1)[0];this.cols.splice(i,0,c);this.dragIdx=-1;
+    }
+  }
+})
+</script>
+</body>
+</html>

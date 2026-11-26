@@ -1,0 +1,12 @@
+component: TnButton
+kernel: ElButton
+props:
+  - variant
+  - size
+  - icon
+  - disabled
+  - loading
+slots:
+  - default
+usage: usage/TnButton.md
+example: <frontend-root>/src/views/dev/component-library/components/TnExample.vue

@@ -1,0 +1,127 @@
+/* =============================================================================
+ * 天枢 tn-* 设计令牌 —— UI 规范正本（M3 资产，2026-11-24 落地）
+ *
+ * 来源：tenant-prototype.css（主参照）+ role-prototype.css（交叉验证）+ theme-tianshu.scss
+ *       + v1 原型工具包 tokens.css（语义色/中性色/外壳尺度）
+ * 纪律：写页面/组件样式只用这些变量；禁止新造颜色、字号、圆角、阴影。
+ *       语义色（ok/warn/danger/info）任何主题锁死；主色预设部署期选定，验收只认默认态 blue。
+ * ========================================================================== */
+
+:root {
+  /* ---- 语义色（锁死） ---- */
+  --c-ok: #0FA87A;
+  --c-warn: #E8A33D;
+  --c-danger: #D64550;
+  --c-info: #5B8DEF;
+
+  /* ---- 中性色 8 级 ---- */
+  --n-900: #10233F;  /* 标题 navy */
+  --n-800: #1B2A3B;  /* 正文 */
+  --n-600: #5B6B7C;  /* 次文字 */
+  --n-500: #8FA1B0;  /* 弱文字/辅助/空态 */
+  --n-400: #B4C0CE;  /* 占位/图标 */
+  --n-300: #D5DEE8;  /* 输入/按钮边框 */
+  --n-200: #E5EAF1;  /* 卡片/分隔 */
+  --n-100: #EFF3F8;  /* 行线/禁用底 */
+  --n-050: #F6F8FB;  /* 页面底 */
+
+  /* ---- 圆角 / 阴影 / 字号 ---- */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(16, 42, 80, .04);
+  --shadow: 0 1px 2px rgba(16, 42, 80, .04), 0 2px 8px rgba(16, 42, 80, .05);
+  --shadow-lg: 0 8px 24px rgba(16, 42, 80, .10);
+  --fs-title: 15px;
+  --fs-body: 14px;
+  --fs-table: 13px;
+  --fs-aux: 12px;
+  --fs-mini: 11px;
+  --fs-count: 10px;
+
+  /* ---- 外壳 ---- */
+  --shell-sidebar-w: 200px;
+  --shell-sidebar-bg: #001529;
+  --shell-submenu-bg: #0F2438;
+  --shell-topbar-h: 50px;
+  --shell-tags-h: 35px;
+  --page-pad: 24px 28px;
+  --font: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  /* ---- 表头渐变 / 遮罩 / 层级 ---- */
+  --grad-thead: linear-gradient(180deg, #EAF2FC, #DFEAF7);
+  --mask-bg: rgba(16, 35, 63, .45);
+  --z-mask: 9998;
+  --z-drawer: 9999;
+  --z-toast: 10000;
+  --z-modal: 10001;
+
+  /* ---- 状态胶囊浅色（tenant-prototype.css:373-397） ---- */
+  --pill-ok-bg: #E9F7F2;  --pill-ok-bd: #CBEBDF;  --pill-ok-fg: var(--c-ok);
+  --pill-info-bg: #ECF3FC; --pill-info-bd: #D6E5FA; --pill-info-fg: var(--c-info);
+  --pill-warn-bg: #FEF6E9; --pill-warn-bd: #F4DCB5; --pill-warn-fg: var(--c-warn);
+  --pill-err-bg: #FDF3F3;  --pill-err-bd: #F2C6CA;  --pill-err-fg: var(--c-danger);
+  --pill-mute-bg: var(--n-100); --pill-mute-bd: var(--n-200); --pill-mute-fg: var(--n-500);
+
+  /* ---- tn-* 别名（黄金 CSS 使用的变量名；组件/页面优先用这一组） ---- */
+  --tn-primary: var(--c-primary);
+  --tn-primary-hover: var(--c-primary-hover);
+  --tn-active: var(--c-primary-active);
+  --tn-brand: var(--grad-brand);
+  --tn-050: var(--n-050);
+  --tn-100: var(--n-100);
+  --tn-200: var(--n-200);
+  --tn-300: var(--n-300);
+  --tn-400: var(--n-400);
+  --tn-500: var(--n-500);
+  --tn-600: var(--n-600);
+  --tn-800: var(--n-800);
+  --tn-900: var(--n-900);
+  --tn-ok: var(--c-ok);
+  --tn-warn: var(--c-warn);
+  --tn-danger: var(--c-danger);
+  --tn-info: var(--c-info);
+  --tn-radius-sm: var(--r-sm);
+  --tn-radius-md: var(--r-md);
+  --tn-radius-lg: var(--r-lg);
+  --tn-thead: var(--grad-thead);
+  --tn-row-hover: #F1F7FE;
+  --tn-row-cur: rgba(11, 107, 217, .07);
+  --tn-mask: var(--mask-bg);
+}
+
+/* ---- 主色预设：默认 blue，验收只认默认态；部署期可切，但语义色不变 ---- */
+:root, body[data-theme="blue"] {
+  --c-primary: #0B6BD9;
+  --c-primary-hover: #2F8BF0;
+  --c-primary-active: #0959B8;
+  --grad-brand: linear-gradient(135deg, #0B6BD9, #0FA87A);
+  --grad-blue: linear-gradient(135deg, #0B6BD9, #3E9BF5);
+  --grad-cyan: linear-gradient(135deg, #13A5C9, #4ECBE8);
+  --grad-green: linear-gradient(135deg, #0FA87A, #3ECBA0);
+  --grad-orange: linear-gradient(135deg, #E8A33D, #F2C077);
+  --grad-red: linear-gradient(135deg, #D64550, #E87985);
+}
+body[data-theme="green"] { --c-primary: #0FA87A; --c-primary-hover: #2FBF94; --c-primary-active: #0C8A64; --grad-brand: linear-gradient(135deg, #0FA87A, #0B6BD9); }
+body[data-theme="purple"] { --c-primary: #6355D8; --c-primary-hover: #8274E6; --c-primary-active: #5143B8; --grad-brand: linear-gradient(135deg, #6355D8, #13A5C9); }
+body[data-theme="orange"] { --c-primary: #D97A1F; --c-primary-hover: #E89640; --c-primary-active: #B56417; --grad-brand: linear-gradient(135deg, #D97A1F, #E8A33D); }
+body[data-theme="dark-blue"] { --c-primary: #2456B8; --c-primary-hover: #3D6FCB; --c-primary-active: #1C469A; --grad-brand: linear-gradient(135deg, #2456B8, #2456B8); }
+
+/* ---- 组件级派生（只能引用上面的令牌，不得写字面量） ---- */
+:root {
+  --tn-input-h: 34px;
+  --tn-btn-h: 32px;
+  --tn-page-gap: 16px;
+  --tn-card-pad: 12px 16px;
+  --tn-table-pad: 9px 10px;
+  --tn-drawer-sm: 500px;
+  --tn-drawer-md: 720px;
+  --tn-drawer-lg: 960px;
+  --tn-drawer-head-h: 54px;
+  --tn-pill-h: 24px;
+  /* 组件常用别名：仅指向上文既有令牌，不新造视觉值 */
+  --tn-font: var(--font);
+  --tn-fs-ctl: var(--fs-body);
+  --tn-h-ctl: var(--tn-input-h);
+  --tn-grad-brand: var(--grad-brand);
+}

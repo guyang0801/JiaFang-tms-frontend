@@ -1,0 +1,8 @@
+component: TnHelpTip
+kernel: native-span
+props:
+  - text
+slots:
+  - default
+usage: usage/TnHelpTip.md
+example: <frontend-root>/src/views/dev/component-library/components/TnExample.vue

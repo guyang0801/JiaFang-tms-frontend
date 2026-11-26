@@ -1,0 +1,60 @@
+# 登录页契约（唯一真相源）· MOD-009 首切片
+# 来源：MD文档/01-系统管理/00-登录页/产品需求/产品需求.md（S2 已冻结）
+#       DEC-001 租户名称登录；DEC-004 承运商三字段显式填挂靠分公司名
+# 注意：prototype_approval 由需求方确认后登记，AI 不代填；tag 指向验收 commit。
+menu: login
+paradigm: tn
+fields:
+  - name: tenantName
+    label: 分公司名称
+    type: text
+    required: true
+    in_list: false
+    in_form: true
+    in_search: none
+    token: true
+  - name: username
+    label: 账号
+    type: text
+    required: true
+    in_list: false
+    in_form: true
+    in_search: none
+    token: true
+  - name: password
+    label: 密码
+    type: text
+    required: true
+    in_list: false
+    in_form: true
+    in_search: none
+    token: true
+  - name: captchaVerification
+    label: 滑块验证
+    type: text
+    required: true
+    in_list: false
+    in_form: true
+    in_search: none
+    token: true
+  - name: rememberMe
+    label: 记住登录信息
+    type: boolean
+    required: false
+    in_list: false
+    in_form: true
+    in_search: none
+    token: true
+signature:
+  tokens: [tenantName, username, password, captchaVerification, rememberMe]
+  gates: [tenantResolve, loginSubmit, rememberMe]
+  allow_dynamic_component: false
+apis:
+  tenantByName: /system/tenant/get-id-by-name
+  login: /system/auth/login
+# 需求方 2026-11-26 确认 S3 原型「可以，冻结吧。」后登记；tag 指向验收提交
+prototype_approval:
+  status: approved
+  approved_by: 需求方
+  approved_at: 2026-11-26T13:29:37
+  tag: prototype-approved-20261126-1329

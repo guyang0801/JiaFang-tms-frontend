@@ -1,0 +1,13 @@
+component: TnInputNumber
+kernel: ElInputNumber
+props:
+  - modelValue
+  - min
+  - max
+  - step
+  - precision
+  - disabled
+  - controlsPosition
+slots: []
+usage: usage/TnInputNumber.md
+example: <frontend-root>/src/views/dev/component-library/components/TnExample.vue

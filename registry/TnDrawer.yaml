@@ -1,0 +1,15 @@
+component: TnDrawer
+kernel: ElDrawer
+props:
+  - modelValue
+  - title
+  - size
+  - direction
+  - appendToBody
+  - beforeClose
+slots:
+  - default
+  - header
+  - footer
+usage: usage/TnDrawer.md
+example: <frontend-root>/src/views/dev/component-library/components/TnExample.vue

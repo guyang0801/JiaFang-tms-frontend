@@ -1,0 +1,614 @@
+{
+  "$schema": "component-registry-v1",
+  "name": "天枢 TMS 组件库",
+  "version": "1.5.0",
+  "updated": "2026-11-25",
+  "spec": {
+    "designDoc": "DESIGN.md",
+    "reviewPage": "/prototype-kit/ui-spec.html",
+    "platformSpec": "天枢平台/00-规范/07-UI规范.md V2.21",
+    "goldenSource": "客户档案管理/02-原型/原型.html V1.7"
+  },
+  "tokens": {
+    "css": "/prototype-kit/tokens.css",
+    "primary": "#0B6BD9",
+    "gradient": "linear-gradient(135deg,#0B6BD9,#0FA87A)",
+    "semantic": {
+      "success": "#0FA87A",
+      "warning": "#E8A33D",
+      "danger": "#D64550",
+      "info": "#5B8DEF"
+    },
+    "font": "13px",
+    "radius": {
+      "control": "6px",
+      "card": "10px",
+      "panel": "14px"
+    }
+  },
+  "categories": [
+    {
+      "id": "s-color-font",
+      "name": "色彩与字体",
+      "anchor": "s-color-font",
+      "components": [
+        {
+          "id": "color-primary",
+          "name": "主色与品牌渐变",
+          "type": "token",
+          "status": "stable",
+          "source": "golden",
+          "note": "主按钮/标题竖条专用，hover 只提亮不掉色"
+        },
+        {
+          "id": "color-semantic",
+          "name": "语义色五色",
+          "type": "token",
+          "status": "stable",
+          "source": "golden",
+          "note": "成功/警告/危险/信息/中性，换肤不变"
+        },
+        {
+          "id": "font-scale",
+          "name": "字号阶梯",
+          "type": "token",
+          "status": "stable",
+          "source": "golden",
+          "note": "字段名与输入文本同为 13px"
+        }
+      ]
+    },
+    {
+      "id": "s-button",
+      "name": "按钮",
+      "anchor": "s-button",
+      "components": [
+        {
+          "id": "btn-primary",
+          "name": "主按钮",
+          "type": "component",
+          "status": "stable",
+          "source": "golden",
+          "usage": "el-button type=\"primary\"",
+          "note": "蓝绿渐变、hover brightness(1.08)、一视图唯一且恒最左"
+        },
+        {
+          "id": "btn-secondary",
+          "name": "次按钮/文字按钮",
+          "type": "component",
+          "status": "stable",
+          "source": "golden",
+          "note": "白底描边；文字按钮用于表格操作列"
+        }
+      ]
+    },
+    {
+      "id": "s-form",
+      "name": "表单字段",
+      "anchor": "s-form",
+      "components": [
+        {
+          "id": "field-label",
+          "name": "字段标签",
+          "type": "component",
+          "status": "stable",
+          "source": "golden",
+          "note": "13px 加粗、必填红星"
+        },
+        {
+          "id": "field-input",
+          "name": "文本输入",
+          "type": "component",
+          "status": "stable",
+          "source": "golden",
+          "note": "13px、34px 高、框内字符计数"
+        },
+        {
+          "id": "field-disabled",
+          "name": "置灰回显字段",
+          "type": "component",
+          "status": "stable",
+          "source": "golden",
+          "note": "编号类 disabled 置灰"
+        },
+        {
+          "id": "field-choice2",
+          "name": "二选一平铺",
+          "type": "component",
+          "status": "stable",
+          "source": "decision",
+          "note": "radio-button 平铺，禁用下拉"
+        },
+        {
+          "id": "field-daterange",
+          "name": "日期/区间控件",
+          "type": "component",
+          "status": "stable",
+          "source": "decision",
+          "usage": "el-date-picker type=\"daterange\"",
+          "note": "范围用单个区间控件，沿用若依观感"
+        },
+        {
+          "id": "field-help",
+          "name": "字段说明 ?",
+          "type": "component",
+          "status": "stable",
+          "source": "decision",
+          "note": "点击问号行内展开文字，再点收起，默认隐藏，输入框下方无说明"
+        }
+      ]
+    },
+    {
+      "id": "s-search",
+      "name": "查询区",
+      "anchor": "s-search",
+      "components": [
+        {
+          "id": "search-keyword",
+          "name": "关键字搜索行",
+          "type": "block",
+          "status": "stable",
+          "source": "golden",
+          "note": "行内不留空白，条件标签紧跟下方"
+        },
+        {
+          "id": "search-adv-badge",
+          "name": "高级搜索角标",
+          "type": "component",
+          "status": "stable",
+          "source": "decision",
+          "note": "红色数字角标显示已选条件数"
+        },
+        {
+          "id": "search-cond-tags",
+          "name": "已选条件标签",
+          "type": "component",
+          "status": "stable",
+          "source": "decision",
+          "note": "显示在关键字框下方，可点×移除"
+        }
+      ]
+    },
+    {
+      "id": "s-table",
+      "name": "表格与分页",
+      "anchor": "s-table",
+      "components": [
+        {
+          "id": "table-head",
+          "name": "表头",
+          "type": "component",
+          "status": "stable",
+          "source": "golden",
+          "note": "浅蓝渐变、居中"
+        },
+        {
+          "id": "table-zebra",
+          "name": "斑马纹",
+          "type": "component",
+          "status": "stable",
+          "source": "decision",
+          "note": "偶数行 #EEF3FA、奇数行白，hover #F1F7FE"
+        },
+        {
+          "id": "table-status-tag",
+          "name": "状态标签",
+          "type": "component",
+          "status": "stable",
+          "source": "golden",
+          "note": "五档 el-tag 语义映射"
+        },
+        {
+          "id": "table-op-column",
+          "name": "操作列",
+          "type": "component",
+          "status": "stable",
+          "source": "golden",
+          "note": "纯文字、修改/更名主色删除危险色；≤4 平铺、≥5 前3常驻+更多恒最后、统一 10px 间距"
+        },
+        {
+          "id": "table-toolbar",
+          "name": "卡头按钮区",
+          "type": "block",
+          "status": "stable",
+          "source": "golden",
+          "note": "四档：新增(渐变主)|导入导出(白底)|批量删除(plain-danger)|列设置刷新，竖分隔线"
+        },
+        {
+          "id": "table-pagination",
+          "name": "分页",
+          "type": "component",
+          "status": "stable",
+          "source": "golden",
+          "note": "total,sizes,prev,pager,next,jumper 完整"
+        }
+      ]
+    },
+    {
+      "id": "s-feedback",
+      "name": "反馈状态",
+      "anchor": "s-feedback",
+      "components": [
+        {
+          "id": "toast",
+          "name": "Toast 提示",
+          "type": "component",
+          "status": "stable",
+          "source": "decision",
+          "note": "el-message 顶部居中 top:18px"
+        },
+        {
+          "id": "dialog-confirm",
+          "name": "二次确认弹窗",
+          "type": "component",
+          "status": "stable",
+          "source": "golden",
+          "note": "420px、标题+内容+按钮三段"
+        },
+        {
+          "id": "kpi-card",
+          "name": "指标卡",
+          "type": "component",
+          "status": "stable",
+          "source": "golden",
+          "note": "按状态动态、可点击钻取、选中态描边"
+        }
+      ]
+    },
+    {
+      "id": "s-blocks",
+      "name": "业务公共块",
+      "anchor": "s-blocks",
+      "components": [
+        {
+          "id": "drawer-create",
+          "name": "新增抽屉",
+          "type": "block",
+          "status": "stable",
+          "source": "golden",
+          "size": "md 720",
+          "note": "分组卡片、编号置灰、框内计数、字段说明 ? 行内展开"
+        },
+        {
+          "id": "drawer-edit",
+          "name": "编辑抽屉",
+          "type": "block",
+          "status": "stable",
+          "source": "golden",
+          "size": "lg 960",
+          "note": "OCR、省市区级联、账期授信开关 v-if、开票子表"
+        },
+        {
+          "id": "drawer-detail",
+          "name": "详情抽屉",
+          "type": "block",
+          "status": "stable",
+          "source": "golden",
+          "size": "lg 960",
+          "note": "summary 三栏、业务分组、记录类 Tab、底部仅关闭"
+        },
+        {
+          "id": "drawer-adv",
+          "name": "高级搜索抽屉",
+          "type": "block",
+          "status": "stable",
+          "source": "golden",
+          "size": "680",
+          "note": "字段+操作符+值条件行，操作符按字段类型"
+        },
+        {
+          "id": "drawer-cols",
+          "name": "列设置抽屉",
+          "type": "block",
+          "status": "stable",
+          "source": "golden",
+          "size": "500",
+          "note": "锁定列+业务列拖拽/显隐/冻结+恢复默认二次确认"
+        },
+        {
+          "id": "drawer-import",
+          "name": "导入/任务中心",
+          "type": "block",
+          "status": "stable",
+          "source": "golden",
+          "size": "lg 960",
+          "note": "导入客户六段+任务中心10列五态"
+        },
+        {
+          "id": "drawer-invoice",
+          "name": "开票信息抽屉",
+          "type": "block",
+          "status": "stable",
+          "source": "golden",
+          "size": "720",
+          "note": "嵌套子抽屉"
+        },
+        {
+          "id": "tn-drawer",
+          "name": "自研抽屉体系",
+          "type": "pattern",
+          "status": "stable",
+          "source": "golden",
+          "note": "非 el-drawer；头部渐变竖条+三段式；客户档案 d-* 与租户 tn-* 同源"
+        }
+      ]
+    },
+    {
+      "id": "s-more",
+      "name": "更多组件",
+      "anchor": "s-more",
+      "components": [
+        {
+          "id": "select-search",
+          "name": "可搜索下拉",
+          "type": "component",
+          "status": "stable",
+          "source": "element",
+          "note": "Element 原生"
+        },
+        {
+          "id": "cascader",
+          "name": "级联选择",
+          "type": "component",
+          "status": "stable",
+          "source": "element",
+          "note": "省市区三级精确匹配"
+        },
+        {
+          "id": "tree",
+          "name": "树",
+          "type": "component",
+          "status": "stable",
+          "source": "element",
+          "note": "Element 原生"
+        },
+        {
+          "id": "time-picker",
+          "name": "时间选择",
+          "type": "component",
+          "status": "stable",
+          "source": "element",
+          "note": "沿用若依观感"
+        },
+        {
+          "id": "input-number",
+          "name": "数字输入",
+          "type": "component",
+          "status": "stable",
+          "source": "element",
+          "note": "Element 原生"
+        },
+        {
+          "id": "slider",
+          "name": "滑块",
+          "type": "component",
+          "status": "stable",
+          "source": "element",
+          "note": "Element 原生"
+        },
+        {
+          "id": "rate",
+          "name": "评分",
+          "type": "component",
+          "status": "stable",
+          "source": "element",
+          "note": "Element 原生"
+        },
+        {
+          "id": "upload",
+          "name": "上传",
+          "type": "component",
+          "status": "stable",
+          "source": "element",
+          "note": "Element 原生"
+        },
+        {
+          "id": "tabs",
+          "name": "页签",
+          "type": "component",
+          "status": "stable",
+          "source": "element",
+          "note": "计数徽标静态化不裁切"
+        },
+        {
+          "id": "steps",
+          "name": "步骤条",
+          "type": "component",
+          "status": "stable",
+          "source": "element",
+          "note": "Element 原生"
+        },
+        {
+          "id": "timeline",
+          "name": "时间线",
+          "type": "component",
+          "status": "stable",
+          "source": "element",
+          "note": "操作记录用"
+        },
+        {
+          "id": "progress",
+          "name": "进度条",
+          "type": "component",
+          "status": "stable",
+          "source": "element",
+          "note": "Element 原生"
+        }
+      ]
+    }
+  ],
+  "gateRules": {
+    "forbidInPage": [
+      "硬编码 hex/字号/圆角字面量",
+      "主按钮 hover 掉色",
+      "二选一用下拉",
+      "日期范围拆两个输入框",
+      "输入框下方写说明文字",
+      "前端同步导出",
+      "页面层直接用 el-drawer 画抽屉"
+    ],
+    "requireReview": [
+      "新增组件类别",
+      "修改令牌",
+      "公共块改动"
+    ]
+  },
+  "fourPieceStandard": [
+    "组件本体",
+    "用法条目(本 registry)",
+    "AST 白名单登记",
+    "可运行示例(ui-spec.html 锚点)"
+  ],
+  "components": [
+    {
+      "id": "TnButton",
+      "source": "src/components/TnButton/src/TnButton.vue",
+      "registry": "registry/TnButton.yaml",
+      "usage": "registry/usage/TnButton.md",
+      "example": "src/views/dev/component-library/components/TnExample.vue",
+      "whitelist": [
+        "TnButton"
+      ]
+    },
+    {
+      "id": "TnStatusTag",
+      "source": "src/components/TnStatusTag/src/TnStatusTag.vue",
+      "registry": "registry/TnStatusTag.yaml",
+      "usage": "registry/usage/TnStatusTag.md",
+      "example": "src/views/dev/component-library/components/TnExample.vue",
+      "whitelist": [
+        "TnStatusTag"
+      ]
+    },
+    {
+      "id": "TnHelpTip",
+      "source": "src/components/TnHelpTip/src/TnHelpTip.vue",
+      "registry": "registry/TnHelpTip.yaml",
+      "usage": "registry/usage/TnHelpTip.md",
+      "example": "src/views/dev/component-library/components/TnExample.vue",
+      "whitelist": [
+        "TnHelpTip"
+      ]
+    },
+    {
+      "id": "TnTable",
+      "source": "src/components/TnTable/src/TnTable.vue",
+      "registry": "registry/TnTable.yaml",
+      "usage": "registry/usage/TnTable.md",
+      "example": "src/views/dev/component-library/components/TnExample.vue",
+      "whitelist": [
+        "TnTable"
+      ]
+    },
+    {
+      "id": "TnSelect",
+      "source": "src/components/TnSelect/src/TnSelect.vue",
+      "registry": "registry/TnSelect.yaml",
+      "usage": "registry/usage/TnSelect.md",
+      "example": "src/views/dev/component-library/components/TnExample.vue",
+      "whitelist": [
+        "TnSelect"
+      ]
+    },
+    {
+      "id": "TnDatePicker",
+      "source": "src/components/TnDatePicker/src/TnDatePicker.vue",
+      "registry": "registry/TnDatePicker.yaml",
+      "usage": "registry/usage/TnDatePicker.md",
+      "example": "src/views/dev/component-library/components/TnExample.vue",
+      "whitelist": [
+        "TnDatePicker"
+      ]
+    },
+    {
+      "id": "TnPagination",
+      "source": "src/components/TnPagination/src/TnPagination.vue",
+      "registry": "registry/TnPagination.yaml",
+      "usage": "registry/usage/TnPagination.md",
+      "example": "src/views/dev/component-library/components/TnExample.vue",
+      "whitelist": [
+        "TnPagination"
+      ]
+    },
+    {
+      "id": "TnForm",
+      "source": "src/components/TnForm/src/TnForm.vue",
+      "registry": "registry/TnForm.yaml",
+      "usage": "registry/usage/TnForm.md",
+      "example": "src/views/dev/component-library/components/TnExample.vue",
+      "whitelist": [
+        "TnForm"
+      ]
+    },
+    {
+      "id": "TnInput",
+      "source": "src/components/TnInput/src/TnInput.vue",
+      "registry": "registry/TnInput.yaml",
+      "usage": "registry/usage/TnInput.md",
+      "example": "src/views/dev/component-library/components/TnExample.vue",
+      "whitelist": [
+        "TnInput"
+      ]
+    },
+    {
+      "id": "TnSearch",
+      "source": "src/components/TnSearch/src/TnSearch.vue",
+      "registry": "registry/TnSearch.yaml",
+      "usage": "registry/usage/TnSearch.md",
+      "example": "src/views/dev/component-library/components/TnExample.vue",
+      "whitelist": [
+        "TnSearch"
+      ]
+    },
+    {
+      "id": "TnDrawer",
+      "source": "src/components/TnDrawer/src/TnDrawer.vue",
+      "registry": "registry/TnDrawer.yaml",
+      "usage": "registry/usage/TnDrawer.md",
+      "example": "src/views/dev/component-library/components/TnExample.vue",
+      "whitelist": [
+        "TnDrawer"
+      ]
+    },
+    {
+      "id": "TnCheckbox",
+      "source": "src/components/TnCheckbox/src/TnCheckbox.vue",
+      "registry": "registry/TnCheckbox.yaml",
+      "usage": "registry/usage/TnCheckbox.md",
+      "example": "src/views/dev/component-library/components/TnExample.vue",
+      "whitelist": [
+        "TnCheckbox"
+      ]
+    },
+    {
+      "id": "TnInputNumber",
+      "source": "src/components/TnInputNumber/src/TnInputNumber.vue",
+      "registry": "registry/TnInputNumber.yaml",
+      "usage": "registry/usage/TnInputNumber.md",
+      "example": "src/views/dev/component-library/components/TnExample.vue",
+      "whitelist": [
+        "TnInputNumber"
+      ]
+    },
+    {
+      "id": "TnTreeSelect",
+      "source": "src/components/TnTreeSelect/src/TnTreeSelect.vue",
+      "registry": "registry/TnTreeSelect.yaml",
+      "usage": "registry/usage/TnTreeSelect.md",
+      "example": "src/views/dev/component-library/components/TnExample.vue",
+      "whitelist": [
+        "TnTreeSelect"
+      ]
+    },
+    {
+      "id": "TnDialog",
+      "source": "src/components/TnDialog/src/TnDialog.vue",
+      "registry": "registry/TnDialog.yaml",
+      "usage": "registry/usage/TnDialog.md",
+      "example": "src/views/dev/component-library/components/TnExample.vue",
+      "whitelist": [
+        "TnDialog"
+      ]
+    }
+  ]
+}
