@@ -1,12 +1,12 @@
 # 登录页契约（唯一真相源）· MOD-009 首切片
-# 来源：MD文档/01-系统管理/00-登录页/产品需求/产品需求-登录页.md（S2 已冻结）
-#       DEC-001 租户名称登录；DEC-004 承运商三字段显式填挂靠分公司名
+# 来源：MD文档/01-系统管理/00-登录页/产品需求/产品需求-登录页.md（V2.0 返工）
+#       DEC-008 租户编码登录（supersedes DEC-001/004）；承运商三字段显式填挂靠分公司编码
 # 注意：prototype_approval 由需求方确认后登记，AI 不代填；tag 指向验收 commit。
 menu: login
 paradigm: tn
 fields:
-  - name: tenantName
-    label: 分公司名称
+  - name: tenantCode
+    label: 分公司编码
     type: text
     required: true
     in_list: false
@@ -45,9 +45,9 @@ fields:
     in_form: true
     in_search: none
     token: true
-  # ===== 忘记密码：短信自助重置（CHG MOD-009，2026-11-26 需求方批准）=====
-  - name: resetTenantName
-    label: 分公司名称（重置视图）
+  # ===== 忘记密码：短信自助重置（CHG MOD-009）=====
+  - name: resetTenantCode
+    label: 分公司编码（重置视图）
     type: text
     required: true
     in_list: false
@@ -87,17 +87,18 @@ fields:
     in_search: none
     token: true
 signature:
-  tokens: [tenantName, username, password, captchaVerification, rememberMe, resetTenantName, mobile, smsCode, newPassword, confirmPassword]
+  tokens: [tenantCode, username, password, captchaVerification, rememberMe, resetTenantCode, mobile, smsCode, newPassword, confirmPassword]
   gates: [tenantResolve, loginSubmit, rememberMe, resetEntry, sendSmsCode, resetSubmit]
   allow_dynamic_component: false
 apis:
-  tenantByName: /system/tenant/get-id-by-name
+  tenantByCode: /system/tenant/get-id-by-code
   login: /system/auth/login
   sendSmsCode: /system/auth/send-sms-code
   resetPassword: /system/auth/reset-password
-# 需求方 2026-11-26 确认 S3 原型「可以，冻结吧。」后登记；tag 指向验收提交
+# 需求方 2026-11-26「两个都确认了」确认编码版 S3 原型后登记
 prototype_approval:
   status: approved
   approved_by: 需求方
-  approved_at: 2026-11-26T13:29:37
-  tag: prototype-approved-20261126-1329
+  approved_at: 2026-11-26T16:19:59
+  tag: prototype-approved-20261126-1619
+  note: 用户原话「两个都确认了」；CHG-009-02 编码版原型

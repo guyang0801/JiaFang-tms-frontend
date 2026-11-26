@@ -46,6 +46,8 @@ function handleChange(v: any) {
 .tn-input-number {
   font-family: var(--tn-font);
   font-size: var(--tn-fs-ctl);
+  /* 控件高度令牌 34px（tokens --tn-input-h），与 DESIGN §五 表单口径一致 */
+  --el-component-size: var(--tn-input-h);
   --el-input-number-font-size: var(--tn-fs-ctl);
 }
 </style>

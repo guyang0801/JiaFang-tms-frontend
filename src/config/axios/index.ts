@@ -1,6 +1,10 @@
 import { service } from './service'
 
 import { config } from './config'
+
+// 业务错误对象：调用方可用 error.message 取后端 msg，用 isServiceError 收窄类型
+export type { ServiceError } from './serviceError'
+export { isServiceError } from './serviceError'
 import {
   cancelAllRequest,
   cancelRequest,

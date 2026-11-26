@@ -42,9 +42,9 @@ export const getCurrentUserId = (): number => {
   return user?.id || 0
 }
 
-/** 记住我：只缓存租户名、账号，不缓存密码 */
+/** 记住我：只缓存分公司编码、账号，不缓存密码 */
 export type LoginFormType = {
-  tenantName: string
+  tenantCode: string
   username: string
   rememberMe: boolean
 }
@@ -54,7 +54,7 @@ const LOGIN_FORM_EXPIRE_SECONDS = 30 * 24 * 60 * 60
 /** 白名单挑选可缓存的字段，忽略 password、captchaVerification 等其它字段 */
 const pickLoginForm = (loginForm: Partial<LoginFormType>): LoginFormType => {
   return {
-    tenantName: loginForm.tenantName ?? '',
+    tenantCode: loginForm.tenantCode ?? '',
     username: loginForm.username ?? '',
     rememberMe: !!loginForm.rememberMe
   }

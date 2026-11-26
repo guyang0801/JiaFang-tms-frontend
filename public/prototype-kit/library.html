@@ -119,6 +119,45 @@
       <div class="framebox"><iframe src="/prototype-kit/component-gallery.html"></iframe></div>
     </div>
 
+    <div class="panel">
+      <h2>V1.8 公共块层（Tn 封装，页面只调用不手搓）</h2>
+      <div class="tip">这三件 + 一个方法是「公共块铁律」的落地：高级搜索抽屉、批量操作条、列设置、脏检查。清单登记在项目侧 <code>capabilities.yaml</code>，门禁 <code>capability_gate.mjs</code> 在 S2/S3/S4 卡点。</div>
+      <table class="matrix">
+        <tr><th>能力 id</th><th>实现</th><th>四件套</th><th>关键口径</th></tr>
+        <tr>
+          <td>query.advanced</td>
+          <td class="tag-v2">TnQueryDrawer</td>
+          <td>本体 / registry/TnQueryDrawer.yaml / usage/TnQueryDrawer.md / TnQueryDrawerExample.vue</td>
+          <td>字段由 <code>fields</code> 驱动，页面只传定义与 <code>conditions</code>；空值不进查询串；底部「重置 / 查询」</td>
+        </tr>
+        <tr>
+          <td>table.toolbar</td>
+          <td class="tag-v2">TnTableToolbar</td>
+          <td>本体 / registry/TnTableToolbar.yaml / usage/TnTableToolbar.md / TnTableToolbarExample.vue</td>
+          <td>左「已选 N 项 + 批量动作」，右「刷新 / 导入 / 导出 / 列设置」；未选中批量动作 disabled；危险动作恒最右</td>
+        </tr>
+        <tr>
+          <td>table.columns</td>
+          <td class="tag-v2">TnColumnSetting</td>
+          <td>本体 / registry/TnColumnSetting.yaml / usage/TnColumnSetting.md / TnColumnSettingExample.vue</td>
+          <td>选择/序号/操作恒显示恒冻结；业务列拖拽排序 + 勾选显隐 + 逐列自定义冻结左/右；恢复默认二次确认</td>
+        </tr>
+        <tr>
+          <td>ui.dirty-check</td>
+          <td class="tag-v2">useDirtyCheck</td>
+          <td>本体 / capabilities.yaml / 用法见 TnQueryDrawer 抽屉组合 / useDirtyCheckExample.vue</td>
+          <td>按契约字段比对（可 ignore）；<code>snapshot</code> 记基线、<code>isDirty</code> 判脏、<code>guard(ask)</code> 拦截；二次确认仍用 TnDialog</td>
+        </tr>
+      </table>
+      <div class="note-card">
+        待封装（清单里 status=planned，页面禁止自行实现）：<b>form.drawer-group</b> 表单抽屉分组、<b>io.import</b> 导入抽屉六段、<b>io.export</b> 导出任务中心。
+      </div>
+      <div class="tip">
+        契约字段/门闩由公共块内部渲染时，页面在组件上写 <code>data-covers="status,createTime"</code> 显式委派，
+        <code>prototype_gate v2.3</code> 将其视同页面属性参与比对；标在非 <code>Tn*</code> 元素上视为伪造证据直接 BLOCK。
+      </div>
+    </div>
+
     <div v-show="tab==='rule'" class="panel">
       <h2>专业建议：一套漂亮的 UI 规范该怎么封装</h2>
       <div class="note-card">

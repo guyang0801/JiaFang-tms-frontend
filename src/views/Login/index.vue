@@ -18,8 +18,11 @@ const { push } = useRouter()
 
 const captchaEnabled = import.meta.env.VITE_APP_CAPTCHA_ENABLE === 'true'
 
+// 登录页在页面内展示失败原因（describeError / resetErrorText），请求层不再重复弹通知
+const silentError = { silentErrorMessage: true }
+
 const form = reactive({
-  tenantName: '',
+  tenantCode: '',
   username: '',
   password: '',
   captchaVerification: '',
@@ -28,7 +31,7 @@ const form = reactive({
 
 // 契约静态规则保留四个必填；实际校验用 effectiveRules（验证码由 Verify 弹层单独把关）
 const loginRules = {
-  tenantName: [{ required: true, message: '请输入分公司名称', trigger: 'blur' }],
+  tenantCode: [{ required: true, message: '请输入分公司编码', trigger: 'blur' }],
   username: [{ required: true, message: '请输入账号', trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
   captchaVerification: [{ required: true, message: '请完成滑块验证', trigger: 'change' }]
@@ -41,7 +44,7 @@ const effectiveRules = computed(() => ({
 
 // fields 只用于注册校验字段（label 由各插槽自绘，故不传 label）
 const loginFields = computed(() => {
-  const list: any[] = [{ key: 'tenantName' }, { key: 'username' }, { key: 'password' }]
+  const list: any[] = [{ key: 'tenantCode' }, { key: 'username' }, { key: 'password' }]
   if (captchaEnabled) list.push({ key: 'captchaVerification' })
   return list
 })
@@ -60,7 +63,7 @@ const mode = ref<'login' | 'reset'>(
 const SMS_SCENE_RESET_PASSWORD = 23
 
 const resetForm = reactive({
-  resetTenantName: '',
+  resetTenantCode: '',
   mobile: '',
   smsCode: '',
   newPassword: '',
@@ -68,7 +71,7 @@ const resetForm = reactive({
 })
 
 const resetRules = {
-  resetTenantName: [{ required: true, message: '请输入分公司名称', trigger: 'blur' }],
+  resetTenantCode: [{ required: true, message: '请输入分公司编码', trigger: 'blur' }],
   mobile: [{ required: true, message: '请输入手机号', trigger: 'blur' }],
   smsCode: [{ required: true, message: '请输入短信验证码', trigger: 'blur' }],
   newPassword: [{ required: true, message: '请输入新密码', trigger: 'blur' }],
@@ -76,7 +79,7 @@ const resetRules = {
 }
 
 const resetFields = [
-  { key: 'resetTenantName' },
+  { key: 'resetTenantCode' },
   { key: 'mobile' },
   { key: 'smsCode' },
   { key: 'newPassword' },
@@ -102,11 +105,11 @@ const backToLogin = () => {
   mode.value = 'login'
 }
 
-// 注意：请求层对业务错误码只做 ElNotification 提示并 reject 字面量 'error'（service.ts L244-252），
-// 页面拿不到后端 msg。所以这里不猜原因，引导用户看右上角通知，避免误导成"短信未开通"。
+// 请求层已把后端 msg 透传进 error.message（D4），页面据此给出可读文案；
+// 页面自行提示，故调用这些接口时传 silentErrorMessage，请求层不再重复弹通知
 const resetErrorText = (err: any) => {
   const msg = String(err?.msg || err?.message || err || '').trim()
-  if (!msg || /^error$/i.test(msg)) return '操作未成功，请查看右上角错误提示'
+  if (!msg || /^error$/i.test(msg)) return '操作未成功，请稍后重试'
   if (/短信|sms|渠道|未配置|未开通/i.test(msg)) return '短信服务未开通，请联系本单位管理员重置'
   if (/频繁|限流/i.test(msg)) return '发送过于频繁，请 1 分钟后再试'
   return msg
@@ -115,8 +118,8 @@ const resetErrorText = (err: any) => {
 const sendSmsCode = async () => {
   resetFeedback.value = ''
   resetTone.value = 'error'
-  if (!resetForm.resetTenantName) {
-    resetFeedback.value = '请先填写分公司名称'
+  if (!resetForm.resetTenantCode) {
+    resetFeedback.value = '请先填写分公司编码'
     return
   }
   if (!/^1\d{10}$/.test(resetForm.mobile)) {
@@ -125,9 +128,12 @@ const sendSmsCode = async () => {
   }
   sending.value = true
   try {
-    const tenantId = await LoginApi.getTenantIdByName(resetForm.resetTenantName)
-    authUtil.setTenantId(String(tenantId))
-    await LoginApi.sendSmsCode({ mobile: resetForm.mobile, scene: SMS_SCENE_RESET_PASSWORD } as any)
+    const tenantId = await LoginApi.getTenantIdByCode(resetForm.resetTenantCode, silentError)
+    authUtil.setTenantId(tenantId)
+    await LoginApi.sendSmsCode(
+      { mobile: resetForm.mobile, scene: SMS_SCENE_RESET_PASSWORD } as any,
+      silentError
+    )
     resetTone.value = 'info'
     resetFeedback.value = '验证码已发送，请查收短信'
     countdown.value = 60
@@ -154,11 +160,14 @@ const submitReset = async () => {
   }
   resetting.value = true
   try {
-    await LoginApi.smsResetPassword({
-      mobile: resetForm.mobile,
-      code: resetForm.smsCode,
-      password: resetForm.newPassword
-    } as any)
+    await LoginApi.smsResetPassword(
+      {
+        mobile: resetForm.mobile,
+        code: resetForm.smsCode,
+        password: resetForm.newPassword
+      } as any,
+      silentError
+    )
     feedbackTone.value = 'info'
     feedback.value = '密码已重置，请用新密码登录'
     form.password = ''
@@ -177,21 +186,21 @@ const showCaptcha = () => {
 
 const describeError = (err: any) => {
   const msg = String(err?.msg || err?.message || err || '').trim()
-  // 请求层把裸 'error' 透上来（业务错误码只走右上角通知），不原样显示英文
-  if (!msg || /^error$/i.test(msg)) return '登录失败，请检查分公司名称、账号和密码'
-  if (msg.includes('租户') || msg.includes('tenant') || msg.includes('分公司')) return '分公司名称未找到，请核对后重试'
+  // 兜底：拿不到后端 msg 时不原样显示英文 'error'
+  if (!msg || /^error$/i.test(msg)) return '登录失败，请检查分公司编码、账号和密码'
+  if (msg.includes('租户') || msg.includes('tenant') || msg.includes('分公司')) return '分公司编码未找到，请核对后重试'
   if (msg.includes('验证码')) return '滑块验证未通过，请重试'
   if (msg.includes('锁定') || msg.includes('locked')) return '账号已锁定，请 30 分钟后再试'
   if (msg.includes('Bad credentials') || msg.includes('账号或密码')) return '账号或密码错误，请重试'
-  return msg || '登录失败，请检查分公司名称、账号和密码'
+  return msg || '登录失败，请检查分公司编码、账号和密码'
 }
 
 const doLogin = async () => {
   loading.value = true
   try {
-    const tenantId = await LoginApi.getTenantIdByName(form.tenantName)
-    authUtil.setTenantId(String(tenantId))
-    const token = await LoginApi.login({ ...form } as any)
+    const tenantId = await LoginApi.getTenantIdByCode(form.tenantCode, silentError)
+    authUtil.setTenantId(tenantId)
+    const token = await LoginApi.login({ ...form } as any, silentError)
     if (!token) throw new Error('登录失败')
     if (form.rememberMe) authUtil.setLoginForm({ ...form } as any)
     else authUtil.removeLoginForm()
@@ -284,10 +293,10 @@ const submit = async () => {
           label-position="top"
           @submit="submit"
         >
-          <template #tenantName>
-            <div class="login-field" data-token="tenantName" data-gate="tenantResolve">
-              <label class="field-label"><i>*</i>分公司名称</label>
-              <TnInput v-model="form.tenantName" size="large" placeholder="请输入分公司名称" autocomplete="organization">
+          <template #tenantCode>
+            <div class="login-field" data-token="tenantCode" data-gate="tenantResolve">
+              <label class="field-label"><i>*</i>分公司编码</label>
+              <TnInput v-model="form.tenantCode" size="large" placeholder="请输入分公司编码" autocomplete="off">
                 <template #prefix>
                   <svg viewBox="0 0 24 24" class="input-icon" aria-hidden="true">
                     <path d="M4 21V7l8-4 8 4v14M4 21h16M9 21v-5h6v5" />
@@ -365,7 +374,7 @@ const submit = async () => {
           </template>
         </TnForm>
 
-        <p class="form-note">承运商请使用挂靠分公司名称 + 账号 + 密码登录。</p>
+        <p class="form-note">承运商请使用挂靠分公司编码 + 账号 + 密码登录。</p>
         </div>
 
         <!-- 忘记密码：短信自助重置（CHG MOD-009，2026-11-26 需求方批准） -->
@@ -385,14 +394,14 @@ const submit = async () => {
             label-position="top"
             @submit="submitReset"
           >
-            <template #resetTenantName>
-              <div class="login-field" data-token="resetTenantName">
-                <label class="field-label"><i>*</i>分公司名称</label>
+            <template #resetTenantCode>
+              <div class="login-field" data-token="resetTenantCode">
+                <label class="field-label"><i>*</i>分公司编码</label>
                 <TnInput
-                  v-model="resetForm.resetTenantName"
+                  v-model="resetForm.resetTenantCode"
                   size="large"
-                  placeholder="请输入分公司名称"
-                  autocomplete="organization"
+                  placeholder="请输入分公司编码"
+                  autocomplete="off"
                 />
               </div>
             </template>

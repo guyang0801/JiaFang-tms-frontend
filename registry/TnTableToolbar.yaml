@@ -1,0 +1,15 @@
+component: TnTableToolbar
+kernel: native-block
+props:
+  - selectedCount
+  - total
+  - actions
+  - showRefresh
+  - showImport
+  - showExport
+  - showColumns
+  - hideBatchWhenEmpty
+usage: usage/TnTableToolbar.md
+example: <frontend-root>/src/views/dev/component-library/components/TnTableToolbarExample.vue
+allowed:
+  - TnButton

@@ -10,7 +10,7 @@
 
 | prop | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| variant | `primary\|default\|danger\|text` | `default` | primary=蓝绿渐变主按钮；danger=浅红描边；text=文字链接 |
+| variant | `primary\|soft\|default\|danger\|text` | `default` | primary=蓝绿渐变主按钮（一屏唯一）；soft=主色浅底次强调；danger=浅红描边；text=文字链接 |
 | size | EP ComponentSize | — | 透传 ElButton |
 | icon | string | — | Element Plus 图标名 |
 | disabled | boolean | false | 禁用 |
@@ -19,8 +19,8 @@
 ## 契约
 
 - primary 背景恒为 `--tn-grad-brand` 渐变，hover 只 `brightness(1.08)` 提亮，**禁止掉色**
-- 一个视图内 primary **唯一**，恒在操作区最左
-- danger 用于批量删除等危险动作；text 用于表格操作列
+- 一个视图内 primary **唯一**，恒在操作区最左；搜索等次主操作使用 `soft`，不抢渐变主按钮
+- danger 用于批量删除等危险动作；text 用于表格操作列，停用等可逆动作不用危险色
 
 ## 典型用例
 

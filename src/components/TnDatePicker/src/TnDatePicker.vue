@@ -50,6 +50,8 @@ const isRange = computed(() => /range/.test(props.type))
 .tn-date-picker {
   font-family: var(--tn-font);
   font-size: var(--tn-fs-ctl);
+  /* 控件高度令牌 34px（tokens --tn-input-h），与 DESIGN §五 表单口径一致 */
+  --el-component-size: var(--tn-input-h);
   --el-datepicker-font-size: var(--tn-fs-ctl);
 }
 </style>

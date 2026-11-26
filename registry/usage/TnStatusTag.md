@@ -14,11 +14,12 @@
 | size | EP size | `small` | 标签尺寸 |
 | effect | EP effect | `light` | 默认浅底 |
 | closable | boolean | false | 查询条件标签可关闭（@close 走 attrs 透传） |
+| plain | boolean | false | 纯文字形态，用于套餐等非状态信息；不渲染胶囊底色 |
 
 ## 契约
 
-- 五档映射：success `#0FA87A` / warning `#E8A33D` / danger `#D64550` / info `#5B8DEF` / neutral 中性灰
-- 色值来自 `--tn-*` 令牌，组件内不写死 hex（除浅底色）
+- 语义档位：success / warning / danger / info / neutral / primary，底色与文字全部取 `--pill-*` 令牌
+- 13px 胶囊文字对比度必须 ≥ 4.5:1；语义色只表达状态，套餐等元信息用 `plain`
 
 ## 典型用例
 

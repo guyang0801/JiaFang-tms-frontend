@@ -1,0 +1,26 @@
+component: TnImportDrawer
+kernel: native-block
+props:
+  - title
+  - importTabLabel
+  - description
+  - requirements
+  - templateColumns
+  - templateSample
+  - templateFileName
+  - validationRules
+  - accept
+  - submitImport
+  - downloadTask
+events:
+  - import
+  - download
+expose:
+  - open
+  - addTask
+usage: usage/TnImportDrawer.md
+example: <frontend-root>/src/views/dev/component-library/components/TnImportDrawerExample.vue
+allowed:
+  - TnDrawer
+  - TnButton
+  - TnStatusTag

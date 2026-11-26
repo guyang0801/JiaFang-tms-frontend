@@ -1,0 +1,124 @@
+# 租户管理 · 菜单契约（唯一真相源）· MOD-009 / 菜单 01-租户管理
+# 来源：MD文档/01-系统管理/01-租户管理/产品需求/产品需求-租户管理.md（V1.0 已冻结）
+#       DEC-008（登录标识改租户编码）/ DEC-009（不做租户层级）/ DEC-010（套餐两档）/
+#       DEC-011（停用禁停）/ DEC-012（删绑定域名、导入纳入本期）
+# 注意：prototype_approval 由需求方确认后登记，AI 不代填。
+menu: tenant
+paradigm: tn
+fields:
+  - name: tenantCode
+    label: 租户编码
+    type: text
+    doField: code
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: name
+    label: 租户名称
+    type: text
+    doField: name
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: contactName
+    label: 联系人
+    type: text
+    doField: contactName
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: contactMobile
+    label: 联系手机
+    type: text
+    doField: contactMobile
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: packageId
+    label: 租户套餐
+    type: select
+    doField: packageId
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: accountCount
+    label: 账号额度
+    type: number
+    doField: accountCount
+    required: false
+    in_list: true
+    in_form: true
+    in_search: none
+    token: true
+  - name: expireTime
+    label: 过期时间
+    type: date
+    doField: expireTime
+    required: false
+    in_list: true
+    in_form: true
+    in_search: none
+    token: true
+  - name: remark
+    label: 备注
+    type: text
+    doField: remark
+    required: false
+    in_list: false
+    in_form: true
+    in_search: none
+    token: true
+  - name: status
+    label: 状态
+    type: select
+    doField: status
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: createTime
+    label: 创建时间
+    type: date
+    doField: createTime
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: adminUsername
+    label: 管理员账号
+    type: text
+    required: true
+    in_list: false
+    in_form: true
+    in_search: none
+    token: true
+signature:
+  tokens: [tenantCode, name, contactName, contactMobile, packageId, accountCount, expireTime, remark, status, createTime, adminUsername]
+  gates: [tenantSearch, tenantAdvanced, tenantColumns, tenantCreate, tenantUpdate, tenantToggle, tenantDelete, tenantDetail, tenantImport, tenantExport]
+  allow_dynamic_component: false
+apis:
+  page: /system/tenant/page
+  get: /system/tenant/get
+  create: /system/tenant/create
+  update: /system/tenant/update
+  delete: /system/tenant/delete
+  deleteList: /system/tenant/delete-list
+# 需求方 2026-11-26「原型审核通过」确认租户管理 S3 原型后登记
+prototype_approval:
+  status: approved
+  approved_by: 需求方
+  approved_at: 2026-11-26T21:28:55
+  tag: prototype-approved-20261126-2128
+  note: 用户原话「原型审核通过」；租户管理 S3 原型（列表+表单+详情+导入，公共块全走登记组件）

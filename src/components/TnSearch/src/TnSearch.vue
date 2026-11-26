@@ -29,20 +29,24 @@ const badge = computed(() => props.advCount ?? props.conditions.length ?? 0)
 <template>
   <div class="tn-search">
     <div class="tn-search-row">
-      <TnInput
-        v-model="keyword"
-        class="tn-search-kw"
-        :placeholder="keywordHint"
-        clearable
-        @keyup.enter="emit('search', keyword)"
-      >
-        <template #prefix><span class="tn-search-ico">⌕</span></template>
-      </TnInput>
-      <TnButton variant="primary" icon="ep:search" @click="emit('search', keyword)">搜索</TnButton>
-      <TnButton icon="ep:filter" @click="emit('advanced')">
-        高级搜索<span v-if="badge" class="tn-adv-count">{{ badge }}</span>
-      </TnButton>
-      <TnButton @click="keyword=''; emit('reset')">重置</TnButton>
+      <div class="tn-search-field">
+        <TnInput
+          v-model="keyword"
+          class="tn-search-kw"
+          :placeholder="keywordHint"
+          clearable
+          @keyup.enter="emit('search', keyword)"
+        >
+          <template #prefix><span class="tn-search-ico">⌕</span></template>
+        </TnInput>
+      </div>
+      <div class="tn-search-btns">
+        <TnButton variant="soft" icon="ep:search" @click="emit('search', keyword)">搜索</TnButton>
+        <TnButton icon="ep:filter" @click="emit('advanced')">
+          高级搜索<span v-if="badge" class="tn-adv-count">{{ badge }}</span>
+        </TnButton>
+        <TnButton @click="keyword=''; emit('reset')">重置</TnButton>
+      </div>
     </div>
     <div v-if="conditions.length" class="tn-search-conds">
       <span
@@ -59,8 +63,11 @@ const badge = computed(() => props.advCount ?? props.conditions.length ?? 0)
 
 <style scoped lang="scss">
 .tn-search { font-family: var(--tn-font); }
-.tn-search-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.tn-search-kw { width: 300px; flex: none; }
+/* 一行内：关键字框吃掉剩余宽度，按钮组不吃缩，按钮永远留在同一行（DESIGN §四 查询区） */
+.tn-search-row { display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; }
+.tn-search-field { flex: 1 1 auto; min-width: 240px; }
+.tn-search-kw { width: 100%; }
+.tn-search-btns { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .tn-search-ico { color: var(--tn-500); font-size: 15px; }
 .tn-adv-count {
   display: inline-block; min-width: 16px; height: 16px; line-height: 16px; text-align: center;

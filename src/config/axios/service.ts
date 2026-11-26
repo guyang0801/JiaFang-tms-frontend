@@ -13,6 +13,7 @@ import {
 } from '@/utils/auth'
 import errorCode from './errorCode'
 import { isCanceledByRequestCancellation, throwIfRequestCanceled } from './requestCancellation'
+import { createServiceError } from './serviceError'
 
 import router, { resetRouter } from '@/router'
 import { deleteUserCache } from '@/hooks/web/useCache'
@@ -21,7 +22,7 @@ import { ApiEncrypt } from '@/utils/encrypt'
 const tenantEnable = import.meta.env.VITE_APP_TENANT_ENABLE
 const { result_code, base_url, request_timeout } = config
 
-// 需要忽略的提示。忽略后，自动 Promise.reject('error')
+// 需要忽略的提示。忽略后，直接 Promise.reject(msg)，不弹提示
 const ignoreMsgs = [
   '无效的刷新令牌', // 刷新令牌被删除时，不用提示
   '刷新令牌已过期' // 使用刷新令牌，刷新获取新的访问令牌时，结果因为过期失败，此时需要忽略。否则，会导致继续 401，无法跳转到登出界面
@@ -174,6 +175,8 @@ service.interceptors.response.use(
     const code = data.code ?? result_code
     // 获取错误信息
     const msg = data.msg || errorCode[code] || errorCode['default']
+    // 请求配置 silentErrorMessage 为 true 时拦截器不提示，错误原样透传给调用方自行提示
+    const silentErrorMessage = (config as Recordable).silentErrorMessage === true
     if (ignoreMsgs.indexOf(msg) !== -1) {
       // 如果是忽略的错误码，直接返回 msg 异常
       return Promise.reject(msg)
@@ -225,31 +228,34 @@ service.interceptors.response.use(
         })
       }
     } else if (code === 500) {
-      ElMessage.error(t('sys.api.errMsg500'))
-      return Promise.reject(new Error(msg))
+      if (!silentErrorMessage) ElMessage.error(t('sys.api.errMsg500'))
+      return Promise.reject(createServiceError(msg, code, data))
     } else if (code === 901) {
-      ElMessage.error({
-        offset: 300,
-        dangerouslyUseHTMLString: true,
-        message:
-          '<div>' +
-          t('sys.api.errMsg901') +
-          '</div>' +
-          '<div> &nbsp; </div>' +
-          '<div>参考 https://doc.iocoder.cn/ 教程</div>' +
-          '<div> &nbsp; </div>' +
-          '<div>5 分钟搭建本地环境</div>'
-      })
-      return Promise.reject(new Error(msg))
+      if (!silentErrorMessage) {
+        ElMessage.error({
+          offset: 300,
+          dangerouslyUseHTMLString: true,
+          message:
+            '<div>' +
+            t('sys.api.errMsg901') +
+            '</div>' +
+            '<div> &nbsp; </div>' +
+            '<div>参考 https://doc.iocoder.cn/ 教程</div>' +
+            '<div> &nbsp; </div>' +
+            '<div>5 分钟搭建本地环境</div>'
+        })
+      }
+      return Promise.reject(createServiceError(msg, code, data))
     } else if (code !== 0 && code !== 200) {
       if (msg === '无效的刷新令牌') {
         // hard coding：忽略这个提示，直接登出
         console.log(msg)
         return handleAuthorized()
-      } else {
-        ElNotification.error({ title: msg })
       }
-      return Promise.reject('error')
+      // 默认由拦截器提示一次；silentErrorMessage 为 true 时交给调用方提示，避免重复弹窗
+      if (!silentErrorMessage) ElNotification.error({ title: msg })
+      // 透传后端 msg：调用方拿到的是带 message / code / data 的 Error，而不是无信息的 'error' 字符串
+      return Promise.reject(createServiceError(msg, code, data))
     } else {
       return data
     }

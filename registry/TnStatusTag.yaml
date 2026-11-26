@@ -5,6 +5,7 @@ props:
   - text
   - size
   - effect
+  - plain
 slots:
   - default
 usage: usage/TnStatusTag.md

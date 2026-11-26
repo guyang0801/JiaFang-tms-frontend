@@ -28,14 +28,20 @@ export interface SmsLoginVO {
   code: string
 }
 
+// 页面自行展示错误文案时传 { silentErrorMessage: true }，请求层不再弹提示，避免同一次失败提示两遍
+export interface RequestMessageOption {
+  silentErrorMessage?: boolean
+}
+
 // 登录
-export const login = (data: UserLoginVO) => {
+export const login = (data: UserLoginVO, options: RequestMessageOption = {}) => {
   return request.post({
     url: '/system/auth/login',
     data,
     headers: {
       isEncrypt: false
-    }
+    },
+    ...options
   })
 }
 
@@ -60,9 +66,14 @@ export const register = (data: RegisterVO) => {
   return request.post({ url: '/system/auth/register', data })
 }
 
-// 使用租户名，获得租户编号
-export const getTenantIdByName = (name: string) => {
-  return request.get({ url: '/system/tenant/get-id-by-name?name=' + name })
+// 使用租户名，获得租户编号（历史接口，保留兼容）
+export const getTenantIdByName = (name: string, options: RequestMessageOption = {}) => {
+  return request.get({ url: '/system/tenant/get-id-by-name?name=' + name, ...options })
+}
+
+// 使用租户编码，获得租户编号（DEC-008 登录标识）
+export const getTenantIdByCode = (code: string, options: RequestMessageOption = {}) => {
+  return request.get({ url: '/system/tenant/get-id-by-code?code=' + encodeURIComponent(code), ...options })
 }
 
 // 使用租户域名，获得租户信息
@@ -86,8 +97,8 @@ export const getInfo = () => {
 }
 
 //获取登录验证码
-export const sendSmsCode = (data: SmsCodeVO) => {
-  return request.post({ url: '/system/auth/send-sms-code', data })
+export const sendSmsCode = (data: SmsCodeVO, options: RequestMessageOption = {}) => {
+  return request.post({ url: '/system/auth/send-sms-code', data, ...options })
 }
 
 // 短信验证码登录
@@ -124,6 +135,6 @@ export const reqCheck = (data: any) => {
 }
 
 // 通过短信重置密码
-export const smsResetPassword = (data: any) => {
-  return request.post({ url: '/system/auth/reset-password', data })
+export const smsResetPassword = (data: any, options: RequestMessageOption = {}) => {
+  return request.post({ url: '/system/auth/reset-password', data, ...options })
 }

@@ -1,0 +1,19 @@
+component: TnColumnSetting
+kernel: native-block
+props:
+  - modelValue
+  - title
+  - size
+  - columns
+  - visible
+  - defaultVisible
+  - fixed
+  - defaultFixed
+  - locked
+usage: usage/TnColumnSetting.md
+example: <frontend-root>/src/views/dev/component-library/components/TnColumnSettingExample.vue
+allowed:
+  - TnDrawer
+  - TnCheckbox
+  - TnDialog
+  - TnButton

@@ -1,0 +1,26 @@
+# useConfirm · 公共能力 ui.confirm 的方法层契约
+# 本体：src/hooks/web/useConfirm.ts
+# 弹窗视图由登记件 TnDialog 承担；本 hook 只提供状态机与执行器。
+id: useConfirm
+name: 二次确认状态机
+capability: ui.confirm
+kind: hook
+layer: frontend
+source: src/hooks/web/useConfirm.ts
+stages: [S2, S3, S5]
+contract:
+  exposes:
+    - confirmState: { visible: boolean, title: string, text: string, danger: boolean, okText: string }
+    - confirmLoading: boolean
+    - askConfirm: (title, text, fn, danger?, okText?) => void
+    - closeConfirm: () => void
+    - runConfirm: () => Promise<void>
+  view: TnDialog
+gateRules:
+  - 页面不得自行维护 visible/title/text/danger/loading/action 六件套
+  - 危险动作 danger 恒为 true，确定键文案默认「确定」
+usage: registry/usage/useConfirm.md
+example: src/views/dev/component-library/components/useConfirmExample.vue
+whitelist:
+  - useConfirm
+  - TnDialog

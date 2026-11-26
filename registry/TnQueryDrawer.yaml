@@ -1,0 +1,18 @@
+component: TnQueryDrawer
+kernel: native-block
+props:
+  - modelValue
+  - title
+  - size
+  - fields
+  - conditions
+  - columnCount
+usage: usage/TnQueryDrawer.md
+example: <frontend-root>/src/views/dev/component-library/components/TnQueryDrawerExample.vue
+allowed:
+  - TnDrawer
+  - TnInput
+  - TnSelect
+  - TnDatePicker
+  - TnInputNumber
+  - TnButton

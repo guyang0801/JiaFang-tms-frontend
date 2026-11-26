@@ -9,6 +9,9 @@ props:
   - rowKey
   - indexOffset
   - selectable
+  - stickyHeader
+  - maxHeight
+  - headerAlign
 slots:
   - default
   - ops

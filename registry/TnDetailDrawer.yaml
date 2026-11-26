@@ -1,0 +1,23 @@
+component: TnDetailDrawer
+kernel: native-block
+props:
+  - modelValue
+  - title
+  - size
+  - name
+  - statusText
+  - statusTone
+  - tabs
+  - activeTab
+slots:
+  - main
+  - meta
+  - tab-<name>
+  - footer
+usage: usage/TnDetailDrawer.md
+example: <frontend-root>/src/views/dev/component-library/components/TnDetailDrawerExample.vue
+allowed:
+  - TnDrawer
+  - TnStatusTag
+  - ElTabs
+  - ElTabPane

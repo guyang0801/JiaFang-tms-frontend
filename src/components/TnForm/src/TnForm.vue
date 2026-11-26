@@ -54,6 +54,17 @@ const mergedRules = computed(() => {
   }
   return r
 })
+
+// 必填星号唯一来源 = rules（DESIGN §五「必填星号由 EP rules 联动，禁止两套必填逻辑」）：
+// 支持 [ { required: true } ] 与 { required: true } 两种写法；不再读 fields[].required
+const requiredKeys = computed(() => {
+  const set = new Set<string>()
+  for (const [key, val] of Object.entries(mergedRules.value || {})) {
+    const list = Array.isArray(val) ? val : [val]
+    if (list.some((r: any) => r && r.required)) set.add(key)
+  }
+  return set
+})
 </script>
 
 <template>
@@ -67,6 +78,7 @@ const mergedRules = computed(() => {
     :label-position="inline ? undefined : labelPosition"
     :inline="inline"
     :disabled="disabled"
+    hide-required-asterisk
     v-bind="$attrs"
     @submit.prevent="emit('submit', model)"
   >
@@ -81,7 +93,7 @@ const mergedRules = computed(() => {
       >
         <template #label>
           <span class="tn-label">
-            <i v-if="f.required" class="req">*</i>{{ f.label }}
+            <i v-if="requiredKeys.has(f.key)" class="req">*</i>{{ f.label }}
             <TnHelpTip v-if="f.help" :text="f.help" />
           </span>
         </template>
@@ -106,23 +118,25 @@ const mergedRules = computed(() => {
 .tn-form {
   font-family: var(--tn-font);
   font-size: var(--tn-fs-ctl);
+  /* 表单内控件高度走令牌（DESIGN §五：输入框 34px）；不改全局，避免影响冻结的登录页 */
+  --el-component-size: var(--tn-input-h);
 }
 .tn-form-grid {
   display: grid;
-  gap: 12px 20px;
+  gap: 16px 22px;
 }
 .tn-field-full {
   grid-column: 1 / -1;
 }
 .tn-label {
-  font-size: 13px;
+  font-size: var(--fs-table);
   font-weight: 600;
-  color: var(--tn-600);
+  color: var(--tn-800);
 }
 .tn-label .req {
   color: var(--tn-danger);
   font-style: normal;
-  margin-right: 3px;
+  margin-right: 4px;
 }
 .tn-form--inline {
   display: flex;

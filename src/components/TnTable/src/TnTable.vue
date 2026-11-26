@@ -1,7 +1,14 @@
 <script lang="ts" setup>
+import { ref } from 'vue'
 import { ElTable, ElTableColumn } from 'element-plus'
 
 defineOptions({ name: 'TnTable' })
+
+const tableRef = ref<any>(null)
+
+/** 清空选中（配合 TnTableToolbar 的「清空」） */
+const clearSelection = () => tableRef.value?.clearSelection()
+defineExpose({ clearSelection })
 
 const props = defineProps({
   // 列定义。type='selection'|'index' 为功能列；其余为业务列。
@@ -19,7 +26,13 @@ const props = defineProps({
   // 序号列公式：(pageNo - 1) * pageSize + index + 1；不传则显示 index+1
   indexOffset: { type: Number, default: 0 },
   // selection 列是否可选：(row) => boolean
-  selectable: { type: Function as any, default: undefined }
+  selectable: { type: Function as any, default: undefined },
+  // 表头吸顶：开启后表格内部滚动，表头固定
+  stickyHeader: { type: Boolean, default: false },
+  // 吸顶表格的最大高度；默认按一屏扣除页头/查询区/工具栏/分页
+  maxHeight: { type: [String, Number], default: 'calc(100vh - 340px)' },
+  // 表头水平对齐：默认居中；列定义可用 headerAlign 单独覆盖
+  headerAlign: { type: String, default: 'center' }
 })
 
 const emit = defineEmits<{
@@ -34,10 +47,12 @@ function handleRowClick(row: any, column: any, event: Event) {
 
 <template>
   <ElTable
+    ref="tableRef"
     class="tn-table"
     :data="data"
     :loading="loading"
     :row-key="rowKey"
+    :max-height="stickyHeader ? maxHeight : undefined"
     size="small"
     border
     v-bind="$attrs"
@@ -60,6 +75,7 @@ function handleRowClick(row: any, column: any, event: Event) {
         :width="c.width || 60"
         :fixed="c.fixed || undefined"
         :align="c.align || 'center'"
+        :header-align="c.headerAlign || headerAlign"
       >
         <template #default="scope">{{ indexOffset + scope.$index + 1 }}</template>
       </ElTableColumn>
@@ -72,6 +88,7 @@ function handleRowClick(row: any, column: any, event: Event) {
         :min-width="c.minWidth"
         :fixed="c.fixed || undefined"
         :align="c.align || 'left'"
+        :header-align="c.headerAlign || headerAlign"
         :show-overflow-tooltip="c.showOverflowTooltip || false"
         :data-token="c.token || undefined"
       >
@@ -89,7 +106,14 @@ function handleRowClick(row: any, column: any, event: Event) {
       </ElTableColumn>
     </template>
     <!-- 操作列 -->
-    <ElTableColumn v-if="opsWidth" label="操作" :width="opsWidth" :fixed="opsFixed" align="center">
+    <ElTableColumn
+      v-if="opsWidth"
+      label="操作"
+      :width="opsWidth"
+      :fixed="opsFixed"
+      align="center"
+      :header-align="headerAlign"
+    >
       <template #default="scope">
         <slot name="ops" :row="scope.row" :index="scope.$index"></slot>
       </template>
@@ -103,12 +127,12 @@ function handleRowClick(row: any, column: any, event: Event) {
   font-family: var(--tn-font);
   font-size: var(--tn-fs-ctl);
   :deep(th.el-table__cell) {
-    background: var(--tn-grad-thead) !important;
-    color: var(--tn-navy) !important;
+    background: var(--tn-thead) !important;
+    color: var(--tn-900) !important;
     font-weight: 600;
   }
   :deep(.el-table__body tr:nth-child(even) > td.el-table__cell) {
-    background: var(--tn-zebra) !important;
+    background: var(--tn-050) !important;
   }
   :deep(.el-table__body tr:hover > td.el-table__cell) {
     background: var(--tn-row-hover) !important;

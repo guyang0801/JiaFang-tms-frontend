@@ -10,7 +10,9 @@ const props = defineProps({
   text: { type: String, default: '' },
   size: { type: String as any, default: 'small' },
   effect: { type: String as any, default: 'light' },
-  closable: { type: Boolean, default: false }
+  closable: { type: Boolean, default: false },
+  /** 纯文字形态：用于套餐等非状态元信息，避免与状态标签争夺语义色 */
+  plain: { type: Boolean, default: false }
 })
 
 const elType = computed((): any => {
@@ -27,7 +29,11 @@ const elType = computed((): any => {
 </script>
 
 <template>
+  <span v-if="plain" class="tn-status-tag-plain" v-bind="$attrs">
+    <slot>{{ text }}</slot>
+  </span>
   <ElTag
+    v-else
     class="tn-status-tag"
     :class="`tn-status-tag--${tone}`"
     :type="elType"
@@ -46,33 +52,40 @@ const elType = computed((): any => {
   font-size: var(--tn-fs-ctl);
 }
 .tn-status-tag--success {
-  --el-tag-bg-color: #e7f6ed;
-  --el-tag-border-color: #b7e5d7;
-  --el-tag-text-color: var(--tn-ok);
+  --el-tag-bg-color: var(--pill-ok-bg);
+  --el-tag-border-color: var(--pill-ok-bd);
+  --el-tag-text-color: var(--pill-ok-fg);
 }
 .tn-status-tag--warning {
-  --el-tag-bg-color: #fdf3e2;
-  --el-tag-border-color: #f2d9a8;
-  --el-tag-text-color: var(--tn-warn);
+  --el-tag-bg-color: var(--pill-warn-bg);
+  --el-tag-border-color: var(--pill-warn-bd);
+  --el-tag-text-color: var(--pill-warn-fg);
 }
 .tn-status-tag--danger {
-  --el-tag-bg-color: #fdf0f1;
-  --el-tag-border-color: #f2c6ca;
-  --el-tag-text-color: var(--tn-danger);
+  --el-tag-bg-color: var(--pill-err-bg);
+  --el-tag-border-color: var(--pill-err-bd);
+  --el-tag-text-color: var(--pill-err-fg);
 }
 .tn-status-tag--info {
-  --el-tag-bg-color: #ecf3fc;
-  --el-tag-border-color: #c4d9f2;
-  --el-tag-text-color: var(--tn-info);
+  --el-tag-bg-color: var(--pill-info-bg);
+  --el-tag-border-color: var(--pill-info-bd);
+  --el-tag-text-color: var(--pill-info-fg);
 }
 .tn-status-tag--neutral {
-  --el-tag-bg-color: var(--tn-100);
-  --el-tag-border-color: var(--tn-300);
-  --el-tag-text-color: var(--tn-600);
+  --el-tag-bg-color: var(--pill-mute-bg);
+  --el-tag-border-color: var(--pill-mute-bd);
+  --el-tag-text-color: var(--pill-mute-fg);
 }
 .tn-status-tag--primary {
-  --el-tag-bg-color: #ecf3fc;
-  --el-tag-border-color: #c4d9f2;
-  --el-tag-text-color: var(--tn-primary);
+  --el-tag-bg-color: var(--pill-info-bg);
+  --el-tag-border-color: var(--pill-info-bd);
+  --el-tag-text-color: var(--pill-info-fg);
+}
+
+.tn-status-tag-plain {
+  color: var(--tn-600);
+  font-family: var(--tn-font);
+  font-size: var(--tn-fs-ctl);
+  line-height: 1.4;
 }
 </style>

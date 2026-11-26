@@ -1,8 +1,8 @@
 {
   "$schema": "component-registry-v1",
   "name": "天枢 TMS 组件库",
-  "version": "1.5.0",
-  "updated": "2026-11-25",
+  "version": "1.6.0",
+  "updated": "2026-11-26",
   "spec": {
     "designDoc": "DESIGN.md",
     "reviewPage": "/prototype-kit/ui-spec.html",
@@ -561,6 +561,39 @@
       ]
     },
     {
+      "id": "TnQueryDrawer",
+      "source": "src/components/TnQueryDrawer/src/TnQueryDrawer.vue",
+      "registry": "registry/TnQueryDrawer.yaml",
+      "usage": "registry/usage/TnQueryDrawer.md",
+      "example": "src/views/dev/component-library/components/TnQueryDrawerExample.vue",
+      "capability": "query.advanced",
+      "whitelist": [
+        "TnQueryDrawer"
+      ]
+    },
+    {
+      "id": "TnTableToolbar",
+      "source": "src/components/TnTableToolbar/src/TnTableToolbar.vue",
+      "registry": "registry/TnTableToolbar.yaml",
+      "usage": "registry/usage/TnTableToolbar.md",
+      "example": "src/views/dev/component-library/components/TnTableToolbarExample.vue",
+      "capability": "table.toolbar",
+      "whitelist": [
+        "TnTableToolbar"
+      ]
+    },
+    {
+      "id": "TnColumnSetting",
+      "source": "src/components/TnColumnSetting/src/TnColumnSetting.vue",
+      "registry": "registry/TnColumnSetting.yaml",
+      "usage": "registry/usage/TnColumnSetting.md",
+      "example": "src/views/dev/component-library/components/TnColumnSettingExample.vue",
+      "capability": "table.columns",
+      "whitelist": [
+        "TnColumnSetting"
+      ]
+    },
+    {
       "id": "TnDrawer",
       "source": "src/components/TnDrawer/src/TnDrawer.vue",
       "registry": "registry/TnDrawer.yaml",
@@ -608,6 +641,50 @@
       "example": "src/views/dev/component-library/components/TnExample.vue",
       "whitelist": [
         "TnDialog"
+      ]
+    },
+    {
+      "id": "TnFormSection",
+      "source": "src/components/TnFormSection/src/TnFormSection.vue",
+      "registry": "registry/TnFormSection.yaml",
+      "usage": "registry/usage/TnFormSection.md",
+      "example": "src/views/dev/component-library/components/TnFormSectionExample.vue",
+      "capability": "form.drawer-group",
+      "whitelist": [
+        "TnFormSection"
+      ]
+    },
+    {
+      "id": "TnDetailDrawer",
+      "source": "src/components/TnDetailDrawer/src/TnDetailDrawer.vue",
+      "registry": "registry/TnDetailDrawer.yaml",
+      "usage": "registry/usage/TnDetailDrawer.md",
+      "example": "src/views/dev/component-library/components/TnDetailDrawerExample.vue",
+      "capability": "ui.detail-drawer",
+      "whitelist": [
+        "TnDetailDrawer"
+      ]
+    },
+    {
+      "id": "TnImportDrawer",
+      "source": "src/components/TnImportDrawer/src/TnImportDrawer.vue",
+      "registry": "registry/TnImportDrawer.yaml",
+      "usage": "registry/usage/TnImportDrawer.md",
+      "example": "src/views/dev/component-library/components/TnImportDrawerExample.vue",
+      "capability": "io.import",
+      "whitelist": [
+        "TnImportDrawer"
+      ]
+    },
+    {
+      "id": "useConfirm",
+      "source": "src/hooks/web/useConfirm.ts",
+      "registry": "registry/useConfirm.yaml",
+      "usage": "registry/usage/useConfirm.md",
+      "example": "src/views/dev/component-library/components/useConfirmExample.vue",
+      "capability": "ui.confirm",
+      "whitelist": [
+        "useConfirm"
       ]
     }
   ]
