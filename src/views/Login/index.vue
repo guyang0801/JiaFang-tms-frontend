@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import { computed, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
+// 必填校验必须由带 prop 的表单项注册：走 TnForm 的 fields 模式（内部渲染 ElFormItem），
+// 页面只写具名插槽——raw 模式只透传插槽，裸 div 不注册字段会导致 validate() 空转（S6 D1）。
+// 页面层不直接写裸 el-* 标签（UI 规范 BLOCK）。
 import { TnButton } from '@/components/TnButton'
 import { TnCheckbox } from '@/components/TnCheckbox'
 import { TnForm } from '@/components/TnForm'
@@ -36,15 +39,136 @@ const effectiveRules = computed(() => ({
   captchaVerification: [] as any[]
 }))
 
+// fields 只用于注册校验字段（label 由各插槽自绘，故不传 label）
+const loginFields = computed(() => {
+  const list: any[] = [{ key: 'tenantName' }, { key: 'username' }, { key: 'password' }]
+  if (captchaEnabled) list.push({ key: 'captchaVerification' })
+  return list
+})
+
 const formRef = ref<any>()
 const verifyRef = ref<any>()
 const loading = ref(false)
 const feedback = ref('')
 const feedbackTone = ref<'error' | 'info'>('error')
 
+// ===== 忘记密码：短信自助重置（CHG MOD-009，2026-11-26 需求方批准）=====
+// 后端复用芋道原生匿名接口：/system/auth/send-sms-code（scene=23）+ /system/auth/reset-password
+const mode = ref<'login' | 'reset'>(
+  new URLSearchParams(window.location.search).get('reset') === '1' ? 'reset' : 'login'
+)
+const SMS_SCENE_RESET_PASSWORD = 23
+
+const resetForm = reactive({
+  resetTenantName: '',
+  mobile: '',
+  smsCode: '',
+  newPassword: '',
+  confirmPassword: ''
+})
+
+const resetRules = {
+  resetTenantName: [{ required: true, message: '请输入分公司名称', trigger: 'blur' }],
+  mobile: [{ required: true, message: '请输入手机号', trigger: 'blur' }],
+  smsCode: [{ required: true, message: '请输入短信验证码', trigger: 'blur' }],
+  newPassword: [{ required: true, message: '请输入新密码', trigger: 'blur' }],
+  confirmPassword: [{ required: true, message: '请再次输入新密码', trigger: 'blur' }]
+}
+
+const resetFields = [
+  { key: 'resetTenantName' },
+  { key: 'mobile' },
+  { key: 'smsCode' },
+  { key: 'newPassword' },
+  { key: 'confirmPassword' }
+]
+
+const resetFormRef = ref<any>()
+const resetFeedback = ref('')
+const resetTone = ref<'error' | 'info'>('error')
+const sending = ref(false)
+const resetting = ref(false)
+const countdown = ref(0)
+let smsTimer: any = null
+
 const onForgot = () => {
-  feedbackTone.value = 'info'
-  feedback.value = '忘记密码请联系本单位管理员重置，本页不开放自助改密。'
+  feedback.value = ''
+  resetFeedback.value = ''
+  mode.value = 'reset'
+}
+
+const backToLogin = () => {
+  resetFeedback.value = ''
+  mode.value = 'login'
+}
+
+// 注意：请求层对业务错误码只做 ElNotification 提示并 reject 字面量 'error'（service.ts L244-252），
+// 页面拿不到后端 msg。所以这里不猜原因，引导用户看右上角通知，避免误导成"短信未开通"。
+const resetErrorText = (err: any) => {
+  const msg = String(err?.msg || err?.message || err || '').trim()
+  if (!msg || /^error$/i.test(msg)) return '操作未成功，请查看右上角错误提示'
+  if (/短信|sms|渠道|未配置|未开通/i.test(msg)) return '短信服务未开通，请联系本单位管理员重置'
+  if (/频繁|限流/i.test(msg)) return '发送过于频繁，请 1 分钟后再试'
+  return msg
+}
+
+const sendSmsCode = async () => {
+  resetFeedback.value = ''
+  resetTone.value = 'error'
+  if (!resetForm.resetTenantName) {
+    resetFeedback.value = '请先填写分公司名称'
+    return
+  }
+  if (!/^1\d{10}$/.test(resetForm.mobile)) {
+    resetFeedback.value = '请输入 11 位手机号'
+    return
+  }
+  sending.value = true
+  try {
+    const tenantId = await LoginApi.getTenantIdByName(resetForm.resetTenantName)
+    authUtil.setTenantId(String(tenantId))
+    await LoginApi.sendSmsCode({ mobile: resetForm.mobile, scene: SMS_SCENE_RESET_PASSWORD } as any)
+    resetTone.value = 'info'
+    resetFeedback.value = '验证码已发送，请查收短信'
+    countdown.value = 60
+    if (smsTimer) clearInterval(smsTimer)
+    smsTimer = setInterval(() => {
+      countdown.value -= 1
+      if (countdown.value <= 0 && smsTimer) clearInterval(smsTimer)
+    }, 1000)
+  } catch (err: any) {
+    resetFeedback.value = resetErrorText(err)
+  } finally {
+    sending.value = false
+  }
+}
+
+const submitReset = async () => {
+  resetFeedback.value = ''
+  resetTone.value = 'error'
+  const valid = await resetFormRef.value?.validate().catch(() => false)
+  if (!valid) return
+  if (resetForm.newPassword !== resetForm.confirmPassword) {
+    resetFeedback.value = '两次输入的新密码不一致'
+    return
+  }
+  resetting.value = true
+  try {
+    await LoginApi.smsResetPassword({
+      mobile: resetForm.mobile,
+      code: resetForm.smsCode,
+      password: resetForm.newPassword
+    } as any)
+    feedbackTone.value = 'info'
+    feedback.value = '密码已重置，请用新密码登录'
+    form.password = ''
+    mode.value = 'login'
+    resetFeedback.value = ''
+  } catch (err: any) {
+    resetFeedback.value = resetErrorText(err)
+  } finally {
+    resetting.value = false
+  }
 }
 
 const showCaptcha = () => {
@@ -52,7 +176,9 @@ const showCaptcha = () => {
 }
 
 const describeError = (err: any) => {
-  const msg = String(err?.msg || err?.message || err || '')
+  const msg = String(err?.msg || err?.message || err || '').trim()
+  // 请求层把裸 'error' 透上来（业务错误码只走右上角通知），不原样显示英文
+  if (!msg || /^error$/i.test(msg)) return '登录失败，请检查分公司名称、账号和密码'
   if (msg.includes('租户') || msg.includes('tenant') || msg.includes('分公司')) return '分公司名称未找到，请核对后重试'
   if (msg.includes('验证码')) return '滑块验证未通过，请重试'
   if (msg.includes('锁定') || msg.includes('locked')) return '账号已锁定，请 30 分钟后再试'
@@ -142,6 +268,7 @@ const submit = async () => {
 
       <div class="login-form-panel">
         <div class="form-inner">
+        <div v-show="mode === 'login'">
         <header class="form-head">
           <h2 class="form-title">账号登录</h2>
           <p class="form-sub">使用分公司账号信息进入运输管理平台</p>
@@ -152,80 +279,202 @@ const submit = async () => {
           class="login-form"
           :model="form"
           :rules="effectiveRules"
+          :fields="loginFields"
+          :column-count="1"
           label-position="top"
-          raw
           @submit="submit"
         >
-          <div class="login-field" data-token="tenantName" data-gate="tenantResolve">
-            <label class="field-label"><i>*</i>分公司名称</label>
-            <TnInput v-model="form.tenantName" size="large" placeholder="请输入分公司名称" autocomplete="organization">
-              <template #prefix>
-                <svg viewBox="0 0 24 24" class="input-icon" aria-hidden="true">
-                  <path d="M4 21V7l8-4 8 4v14M4 21h16M9 21v-5h6v5" />
-                </svg>
-              </template>
-            </TnInput>
-          </div>
+          <template #tenantName>
+            <div class="login-field" data-token="tenantName" data-gate="tenantResolve">
+              <label class="field-label"><i>*</i>分公司名称</label>
+              <TnInput v-model="form.tenantName" size="large" placeholder="请输入分公司名称" autocomplete="organization">
+                <template #prefix>
+                  <svg viewBox="0 0 24 24" class="input-icon" aria-hidden="true">
+                    <path d="M4 21V7l8-4 8 4v14M4 21h16M9 21v-5h6v5" />
+                  </svg>
+                </template>
+              </TnInput>
+            </div>
+          </template>
 
-          <div class="login-field" data-token="username">
-            <label class="field-label"><i>*</i>账号</label>
-            <TnInput v-model="form.username" size="large" placeholder="请输入账号" autocomplete="username">
-              <template #prefix>
-                <svg viewBox="0 0 24 24" class="input-icon" aria-hidden="true">
-                  <circle cx="12" cy="8" r="3.5" />
-                  <path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7" />
-                </svg>
-              </template>
-            </TnInput>
-          </div>
+          <template #username>
+            <div class="login-field" data-token="username">
+              <label class="field-label"><i>*</i>账号</label>
+              <TnInput v-model="form.username" size="large" placeholder="请输入账号" autocomplete="username">
+                <template #prefix>
+                  <svg viewBox="0 0 24 24" class="input-icon" aria-hidden="true">
+                    <circle cx="12" cy="8" r="3.5" />
+                    <path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7" />
+                  </svg>
+                </template>
+              </TnInput>
+            </div>
+          </template>
 
-          <div class="login-field" data-token="password">
-            <label class="field-label"><i>*</i>密码</label>
-            <TnInput
-              v-model="form.password"
-              type="password"
-              size="large"
-              show-password
-              placeholder="请输入密码"
-              autocomplete="current-password"
-            >
-              <template #prefix>
-                <svg viewBox="0 0 24 24" class="input-icon" aria-hidden="true">
-                  <path d="M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z" />
-                  <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-                </svg>
-              </template>
-            </TnInput>
-          </div>
+          <template #password>
+            <div class="login-field" data-token="password">
+              <label class="field-label"><i>*</i>密码</label>
+              <TnInput
+                v-model="form.password"
+                type="password"
+                size="large"
+                show-password
+                placeholder="请输入密码"
+                autocomplete="current-password"
+              >
+                <template #prefix>
+                  <svg viewBox="0 0 24 24" class="input-icon" aria-hidden="true">
+                    <path d="M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z" />
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                  </svg>
+                </template>
+              </TnInput>
+            </div>
+          </template>
 
-          <div v-if="captchaEnabled" class="login-field captcha-field" data-token="captchaVerification">
-            <label class="field-label"><i>*</i>安全验证</label>
-            <button type="button" class="captcha-trigger" @click="showCaptcha">
-              <span>{{ form.captchaVerification ? '验证通过，可登录' : '点击完成滑块验证' }}</span>
-              <span class="captcha-action">{{ form.captchaVerification ? '已通过' : '验证' }}</span>
-            </button>
-          </div>
-          <input v-model="form.captchaVerification" type="hidden" />
+          <template #captchaVerification>
+            <div class="login-field captcha-field" data-token="captchaVerification">
+              <label class="field-label"><i>*</i>安全验证</label>
+              <button type="button" class="captcha-trigger" @click="showCaptcha">
+                <span>{{ form.captchaVerification ? '验证通过，可登录' : '点击完成滑块验证' }}</span>
+                <span class="captcha-action">{{ form.captchaVerification ? '已通过' : '验证' }}</span>
+              </button>
+            </div>
+          </template>
+          <template #footer>
+            <input v-model="form.captchaVerification" type="hidden" />
 
-          <div class="login-remember" data-token="rememberMe" data-gate="rememberMe">
-            <TnCheckbox v-model="form.rememberMe">记住登录信息</TnCheckbox>
-            <button type="button" class="forgot-link" @click="onForgot">忘记密码?</button>
-          </div>
+            <div class="login-remember" data-token="rememberMe" data-gate="rememberMe">
+              <TnCheckbox v-model="form.rememberMe">记住登录信息</TnCheckbox>
+              <button type="button" class="forgot-link" data-gate="resetEntry" @click="onForgot">忘记密码?</button>
+            </div>
 
-          <p v-if="feedback" class="feedback" :class="`feedback--${feedbackTone}`">{{ feedback }}</p>
+            <p v-if="feedback" class="feedback" :class="`feedback--${feedbackTone}`">{{ feedback }}</p>
 
-          <div class="login-submit" data-gate="loginSubmit">
-            <TnButton
-              variant="primary"
-              size="large"
-              native-type="submit"
-              class="login-submit-btn"
-              :loading="loading"
-            >
-              登录
-            </TnButton>
-          </div>
+            <div class="login-submit" data-gate="loginSubmit">
+              <TnButton
+                variant="primary"
+                size="large"
+                native-type="submit"
+                class="login-submit-btn"
+                :loading="loading"
+              >
+                登录
+              </TnButton>
+            </div>
+          </template>
         </TnForm>
+
+        <p class="form-note">承运商请使用挂靠分公司名称 + 账号 + 密码登录。</p>
+        </div>
+
+        <!-- 忘记密码：短信自助重置（CHG MOD-009，2026-11-26 需求方批准） -->
+        <div v-show="mode === 'reset'">
+          <header class="form-head">
+            <h2 class="form-title">重置密码</h2>
+            <p class="form-sub">通过手机号短信验证重置登录密码</p>
+          </header>
+
+          <TnForm
+            ref="resetFormRef"
+            class="login-form"
+            :model="resetForm"
+            :rules="resetRules"
+            :fields="resetFields"
+            :column-count="1"
+            label-position="top"
+            @submit="submitReset"
+          >
+            <template #resetTenantName>
+              <div class="login-field" data-token="resetTenantName">
+                <label class="field-label"><i>*</i>分公司名称</label>
+                <TnInput
+                  v-model="resetForm.resetTenantName"
+                  size="large"
+                  placeholder="请输入分公司名称"
+                  autocomplete="organization"
+                />
+              </div>
+            </template>
+
+            <template #mobile>
+              <div class="login-field" data-token="mobile" data-gate="sendSmsCode">
+                <label class="field-label"><i>*</i>手机号</label>
+                <div class="mobile-row">
+                  <TnInput v-model="resetForm.mobile" size="large" placeholder="请输入登录手机号" autocomplete="tel" />
+                  <button
+                    type="button"
+                    class="code-btn"
+                    :disabled="sending || countdown > 0"
+                    @click="sendSmsCode"
+                  >
+                    {{ countdown > 0 ? `${countdown}s` : sending ? '发送中' : '发送验证码' }}
+                  </button>
+                </div>
+              </div>
+            </template>
+
+            <template #smsCode>
+              <div class="login-field" data-token="smsCode">
+                <label class="field-label"><i>*</i>短信验证码</label>
+                <TnInput
+                  v-model="resetForm.smsCode"
+                  size="large"
+                  placeholder="请输入 6 位验证码"
+                  autocomplete="one-time-code"
+                />
+              </div>
+            </template>
+
+            <template #newPassword>
+              <div class="login-field" data-token="newPassword">
+                <label class="field-label"><i>*</i>新密码</label>
+                <TnInput
+                  v-model="resetForm.newPassword"
+                  type="password"
+                  size="large"
+                  show-password
+                  placeholder="4-16 位新密码"
+                  autocomplete="new-password"
+                />
+              </div>
+            </template>
+
+            <template #confirmPassword>
+              <div class="login-field" data-token="confirmPassword">
+                <label class="field-label"><i>*</i>确认新密码</label>
+                <TnInput
+                  v-model="resetForm.confirmPassword"
+                  type="password"
+                  size="large"
+                  show-password
+                  placeholder="再次输入新密码"
+                  autocomplete="new-password"
+                />
+              </div>
+            </template>
+
+            <template #footer>
+              <p v-if="resetFeedback" class="feedback" :class="`feedback--${resetTone}`">{{ resetFeedback }}</p>
+              <div class="login-submit" data-gate="resetSubmit">
+                <TnButton
+                  variant="primary"
+                  size="large"
+                  native-type="submit"
+                  class="login-submit-btn"
+                  :loading="resetting"
+                >
+                  重置密码
+                </TnButton>
+              </div>
+              <div class="login-remember reset-back">
+                <button type="button" class="forgot-link" @click="backToLogin">返回登录</button>
+              </div>
+            </template>
+          </TnForm>
+
+          <p class="form-note">短信验证码 5 分钟内有效；收不到短信请联系本单位管理员。</p>
+        </div>
 
         <Verify
           v-if="captchaEnabled"
@@ -235,8 +484,6 @@ const submit = async () => {
           mode="pop"
           @success="handleVerifySuccess"
         />
-
-        <p class="form-note">承运商请使用挂靠分公司名称 + 账号 + 密码登录。</p>
 
         <footer class="page-foot">Copyright © 2026 禾丰甲方 TMS · 宝奇平台</footer>
         </div>
@@ -438,8 +685,72 @@ const submit = async () => {
   font-size: var(--fs-aux);
 }
 
+// TnForm fields 模式只为注册校验字段（label 自绘）：压平内部网格与 EP 默认间距，版式与冻结原型一致
+.login-form :deep(.tn-form-grid) {
+  display: block;
+  gap: 0;
+}
+
+.login-form :deep(.el-form-item) {
+  margin-bottom: 0;
+}
+
+.login-form :deep(.el-form-item__label) {
+  display: none;
+}
+
+.login-form :deep(.el-form-item__content) {
+  display: block;
+  line-height: inherit;
+}
+
+.login-form :deep(.el-form-item__error) {
+  position: static;
+  padding: 4px 0 6px;
+  font-size: var(--fs-mini);
+  line-height: 1.4;
+}
+
 .login-field {
   margin-bottom: 14px;
+}
+
+/* 忘记密码：手机号 + 发送验证码同排 */
+.mobile-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.reset-back {
+  margin-top: 12px;
+  justify-content: center;
+}
+
+.code-btn {
+  height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--tn-200);
+  background: var(--tn-0);
+  color: var(--tn-700);
+  font-size: var(--fs-mini);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover:not(:disabled) {
+    border-color: var(--tn-primary);
+    color: var(--tn-primary);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    color: var(--tn-400);
+    background: var(--tn-50);
+  }
 }
 
 .field-label {
