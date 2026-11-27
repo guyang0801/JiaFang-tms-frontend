@@ -14,7 +14,7 @@ import { TnSelect } from '@/components/TnSelect'
 import * as TenantApi from '@/api/system/tenant'
 import { useDirtyCheck } from '@/hooks/web/useDirtyCheck'
 import { formatDate } from '@/utils/formatTime'
-import { packageOptions } from './tenant-options'
+import { defaultPackageId, ensurePackageOptions, packageOptions } from './tenant-options'
 
 defineOptions({ name: 'SystemTenantForm' })
 
@@ -31,7 +31,8 @@ const defaultForm = () => ({
   name: '',
   contactName: '',
   contactMobile: '',
-  packageId: 1,
+  // 新增时的默认套餐在 open() 里按加载到的启用套餐赋值（DEC-010 优先「分公司套餐」），不写死自增 id
+  packageId: undefined as number | undefined,
   status: 0,
   accountCount: 500,
   expireTime: '2099-12-31',
@@ -56,7 +57,11 @@ const formRules = reactive({
     { pattern: /^1\d{10}$/, message: '联系手机须为 11 位数字', trigger: 'blur' }
   ],
   packageId: [{ required: true, message: '请选择租户套餐', trigger: 'change' }],
-  adminUsername: [{ required: true, message: '请输入管理员账号', trigger: 'blur' }]
+  adminUsername: [
+    { required: true, message: '请输入管理员账号', trigger: 'blur' },
+    // 与后端 TenantSaveReqVO.username 的 ^[a-zA-Z0-9]{4,30}$ 口径一致（S6 冒烟实测发现的规则不一致缺陷）
+    { pattern: /^[a-zA-Z0-9]{4,30}$/, message: '管理员账号须为 4~30 位数字或字母，不含下划线等符号', trigger: 'blur' }
+  ]
 })
 
 // 必填只由 formRules 声明（DESIGN §五：单一来源，TnForm 从 rules 派生红星），fields 不再写 required
@@ -69,7 +74,7 @@ const baseFields = computed(() => {
     { key: 'packageId', label: '租户套餐' }
   ] as any[]
   if (!isEdit.value) {
-    fields.push({ key: 'adminUsername', label: '管理员账号', help: '租户内唯一，如 jh_tj001' })
+    fields.push({ key: 'adminUsername', label: '管理员账号', help: '租户内唯一，4~30 位数字或字母，如 jhtj001' })
   }
   return fields
 })
@@ -84,9 +89,14 @@ const baseFormRef = ref()
 const configFormRef = ref()
 
 /** 打开抽屉：create 新增 / update 编辑（编辑时编码只读，管理员账号不再展示） */
-const open = (type: 'create' | 'update', row?: any) => {
+const open = async (type: 'create' | 'update', row?: any) => {
   formType.value = type
   Object.assign(form, defaultForm())
+  if (type === 'create') {
+    // 套餐下拉来自 tenant_package 表（只含启用），先加载再赋默认值
+    await ensurePackageOptions()
+    form.packageId = defaultPackageId()
+  }
   if (type === 'update' && row) {
     Object.assign(form, {
       id: row.id,

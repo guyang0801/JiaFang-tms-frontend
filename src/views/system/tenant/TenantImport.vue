@@ -2,6 +2,8 @@
 // 租户导入与任务中心：公共块 TnImportDrawer 的业务配置层（列定义/校验规则/文案由页面注入）
 import { ref } from 'vue'
 import { TnImportDrawer } from '@/components/TnImportDrawer'
+import * as TenantApi from '@/api/system/tenant'
+import download from '@/utils/download'
 
 defineOptions({ name: 'SystemTenantImport' })
 
@@ -28,9 +30,30 @@ const requirements = [
   '手机号用于接收「初始密码 + 租户编码」短信，须为 11 位。'
 ]
 
+const message = useMessage()
+
 const submitImport = async (file: File) => {
-  // 原型态：文件已接收并进入任务中心；S5 接真实导入接口后替换这里
-  void file
+  const result = await TenantApi.importTenant(file)
+  const failures = result.failureRows ?? []
+  if (failures.length > 0) {
+    message.warning(`导入完成：成功 ${result.successCount} 条，失败 ${failures.length} 条，可在任务中心下载失败明细`)
+    importRef.value?.addTask({
+      id: `import-failure-${Date.now()}`,
+      type: '导入',
+      name: file.name,
+      status: '失败',
+      tone: 'danger',
+      summary: `成功 ${result.successCount} 条 / 失败 ${failures.length} 条`,
+      time: new Date().toLocaleString('zh-CN', { hour12: false }),
+      downloadLabel: '失败明细',
+      download: async () => {
+        const data = await TenantApi.exportImportFailure(failures)
+        download.excel(data, '租户导入失败明细.xlsx')
+      }
+    })
+  } else {
+    message.success(`导入完成：成功 ${result.successCount} 条`)
+  }
 }
 
 const importRef = ref<InstanceType<typeof TnImportDrawer> | null>(null)

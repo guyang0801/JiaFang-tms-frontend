@@ -1,7 +1,9 @@
-# 租户管理 · 菜单契约（唯一真相源）· MOD-009 / 菜单 01-租户管理
+# 租户管理 · 菜单契约（唯一真相源）· MOD-009 / 菜单 01-租户管理 · V1.2
 # 来源：MD文档/01-系统管理/01-租户管理/产品需求/产品需求-租户管理.md（V1.0 已冻结）
 #       DEC-008（登录标识改租户编码）/ DEC-009（不做租户层级）/ DEC-010（套餐两档）/
 #       DEC-011（停用禁停）/ DEC-012（删绑定域名、导入纳入本期）
+# V1.1：S5 补登导入/导出任务端点（字段与语义区不变；prototype_approval 沿用 S3 确认）
+# V1.2：S5 补登导入失败明细下载端点 importFailureExport（D-T-03 闭环）；启停改走 updateStatus 专用端点（RecordStatusService 接入）
 # 注意：prototype_approval 由需求方确认后登记，AI 不代填。
 menu: tenant
 paradigm: tn
@@ -113,8 +115,15 @@ apis:
   get: /system/tenant/get
   create: /system/tenant/create
   update: /system/tenant/update
+  updateStatus: /system/tenant/update-status
   delete: /system/tenant/delete
   deleteList: /system/tenant/delete-list
+  import: /system/tenant/import
+  importTemplate: /system/tenant/get-import-template
+  importFailureExport: /system/tenant/import-failure-export
+  exportTask: /system/tenant/export-task
+  exportTaskGet: /system/tenant/export-task/{id}
+  exportTaskDownload: /system/tenant/export-task/{id}/download
 # 需求方 2026-11-26「原型审核通过」确认租户管理 S3 原型后登记
 prototype_approval:
   status: approved

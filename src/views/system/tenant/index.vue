@@ -26,6 +26,7 @@ import { useExportTask } from '@/hooks/web/useExportTask'
 import { formatDate } from '@/utils/formatTime'
 import { defaultColumns } from './tenant-columns'
 import {
+  ensurePackageOptions,
   isPlatformTenant,
   packageNameOf,
   packageOptions,
@@ -114,7 +115,7 @@ const advFields = computed<TnQueryField[]>(() =>
     .map((c: any) => {
       const key = c.prop as string
       if (key === 'packageId') {
-        return { key, label: c.label, token: c.token, type: 'select' as const, options: packageOptions, operators: OP_ENUM }
+        return { key, label: c.label, token: c.token, type: 'select' as const, options: packageOptions.value, operators: OP_ENUM }
       }
       if (key === 'status') {
         return { key, label: c.label, token: c.token, type: 'select' as const, options: statusOptions, operators: OP_ENUM }
@@ -266,7 +267,7 @@ const toggleStatus = (row: any) => {
       ? `停用「${row.name}」后，该租户全部账号立即无法登录系统；存在在途业务时服务端会拒绝停用。`
       : `启用「${row.name}」后，该租户账号即可登录系统。`,
     async () => {
-      await TenantApi.updateTenant({ ...row, status: nextStatus } as any)
+      await TenantApi.updateTenantStatus(row.id, nextStatus)
       message.success(isStop ? '租户已停用' : '租户已启用')
       await getList()
     },
@@ -337,6 +338,7 @@ const handleExport = () => {
 }
 
 onMounted(() => {
+  ensurePackageOptions()
   getList()
 })
 </script>

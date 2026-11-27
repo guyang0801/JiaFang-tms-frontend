@@ -15,7 +15,6 @@ export interface TenantVO {
   password?: string
   expireTime?: Date | string
   accountCount?: number
-  websites?: string[]
   remark?: string
   creator?: string
   creatorName?: string
@@ -51,12 +50,15 @@ export interface TenantExportTaskVO {
   downloadUrl?: string
 }
 
-export interface TenantExportReqVO {
-  name?: string
-  contactName?: string
-  contactMobile?: string
-  status?: number
-  createTime?: Date[]
+export interface TenantImportResultVO {
+  successCount: number
+  skipCount: number
+  failureRows?: { rowNo: number; reason: string }[]
+}
+
+export interface TenantPackageSimpleVO {
+  id: number
+  name: string
 }
 
 // 查询租户列表
@@ -74,6 +76,11 @@ export const getTenantList = () => {
   return request.get({ url: '/system/tenant/simple-list' })
 }
 
+// 租户套餐精简列表（后端只返回启用态）：表单/高级搜索下拉与套餐名称映射的唯一来源，禁止写死套餐自增 id
+export const getSimpleTenantPackageList = () => {
+  return request.get<TenantPackageSimpleVO[]>({ url: '/system/tenant-package/get-simple-list' })
+}
+
 // 新增租户
 export const createTenant = (data: TenantVO) => {
   return request.post({ url: '/system/tenant/create', data })
@@ -82,6 +89,11 @@ export const createTenant = (data: TenantVO) => {
 // 修改租户
 export const updateTenant = (data: TenantVO) => {
   return request.put({ url: '/system/tenant/update', data })
+}
+
+// 更新租户状态（启停）：走专用状态端点，服务端做状态机校验
+export const updateTenantStatus = (id: number, status: number) => {
+  return request.put({ url: '/system/tenant/update-status', params: { id, status } })
 }
 
 // 删除租户
@@ -94,9 +106,16 @@ export const deleteTenantList = (ids: number[]) => {
   return request.delete({ url: '/system/tenant/delete-list', params: { ids: ids.join(',') } })
 }
 
-// 导出租户（同步接口保留，页面统一走任务中心异步导出）
-export const exportTenant = (params: TenantExportReqVO) => {
-  return request.download({ url: '/system/tenant/export-excel', params })
+// 批量导入租户
+export const importTenant = (file: File) => {
+  const data = new FormData()
+  data.append('file', file)
+  return request.upload<TenantImportResultVO>({ url: '/system/tenant/import', data })
+}
+
+// 下载导入失败明细 Excel（回传导入接口返回的失败行，服务端统一生成文件）
+export const exportImportFailure = (failureRows: NonNullable<TenantImportResultVO['failureRows']>) => {
+  return request.download({ url: '/system/tenant/import-failure-export', method: 'POST', data: failureRows })
 }
 
 // 提交异步导出任务
