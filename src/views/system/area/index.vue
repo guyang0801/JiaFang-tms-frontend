@@ -1,62 +1,24 @@
-<template>
-  <doc-alert title="地区 & IP" url="https://doc.iocoder.cn/area-and-ip/" />
-
-  <!-- 操作栏 -->
-  <ContentWrap>
-    <el-button type="primary" plain @click="openForm()">
-      <Icon icon="ep:plus" class="mr-5px" /> IP 查询
-    </el-button>
-  </ContentWrap>
-
-  <!-- 列表 -->
-  <ContentWrap>
-    <div style="width: 100%; height: 700px">
-      <!-- AutoResizer 自动调节大小 -->
-      <el-auto-resizer>
-        <template #default="{ height, width }">
-          <!-- Virtualized Table 虚拟化表格：高性能，解决表格在大数据量下的卡顿问题 -->
-          <el-table-v2
-            v-loading="loading"
-            :columns="columns"
-            :data="list"
-            :width="width"
-            :height="height"
-            expand-column-key="id"
-          />
-        </template>
-      </el-auto-resizer>
-    </div>
-  </ContentWrap>
-
-  <!-- 表单弹窗：添加/修改 -->
-  <AreaForm ref="formRef" />
-</template>
-<script setup lang="tsx">
-import { Column } from 'element-plus'
-import AreaForm from './AreaForm.vue'
+<script lang="ts" setup>
+// 行政区划（地区管理）· 只读树表页（配方页：data-recipe + 契约令牌/语义区 + 静态列常量）
+// 口径来源：DESIGN.md §四/§六 + 产品需求-行政区划 V1.2（DEC-AREA-002/003/006）
+// 外壳按项目正本重做：卡头复用黄金实现样式，表格走登记件 TnTable（树模式，$attrs 透传 tree-props）
+// 页面层只调用组件库登记件，禁裸 el-*（prototype_gate 第②层 BLOCK）
+import { onMounted, ref } from 'vue'
+import { TnButton } from '@/components/TnButton'
+import { TnTable } from '@/components/TnTable'
 import * as AreaApi from '@/api/system/area'
+import { defaultColumns } from './area-columns'
+import AreaForm from './AreaForm.vue'
 
 defineOptions({ name: 'SystemArea' })
 
-// 表格的 column 字段
-const columns: Column[] = [
-  {
-    dataKey: 'id', // 需要渲染当前列的数据字段
-    title: '编号', // 显示在单元格表头的文本
-    width: 400, // 当前列的宽度，必须设置
-    fixed: true, // 是否固定列
-    key: 'id' // 树形展开对应的 key
-  },
-  {
-    dataKey: 'name',
-    title: '地名',
-    width: 200
-  }
-]
-const loading = ref(true) // 列表的加载中
-const list = ref([]) // 表格的数据
+const loading = ref(false)
+const list = ref<any[]>([])
 
-/** 获得数据列表 */
+/* ---------- 列定义（纯常量，来自 area-columns.ts；只读两列，无锁定/操作列） ---------- */
+const columns = defaultColumns
+
+/* ---------- 地区树：进页一次拉全量（/system/area/tree），树表内滚动无分页 ---------- */
 const getList = async () => {
   loading.value = true
   try {
@@ -66,14 +28,112 @@ const getList = async () => {
   }
 }
 
-/** 添加/修改操作 */
+/* ---------- IP 查询（DEC-AREA-002 保留）：弹窗为登记件 TnDialog ---------- */
 const formRef = ref()
-const openForm = () => {
-  formRef.value.open()
-}
+const openForm = () => formRef.value?.open()
 
-/** 初始化 **/
 onMounted(() => {
   getList()
 })
 </script>
+
+<template>
+  <div class="app-container area-page" data-recipe="list-drawer">
+    <!-- 列表：标题在左，唯一操作（IP 查询）同行在右 -->
+    <section class="area-card">
+      <div class="area-card-head" data-gate="areaTree">
+        <div class="area-card-title">
+          全部地区
+          <span class="area-card-sub">全国行政区划（省 / 市 / 区县）· 只读字典，随框架版本升级</span>
+        </div>
+        <div class="area-card-actions">
+          <TnButton variant="primary" plain @click="openForm">IP 查询</TnButton>
+        </div>
+      </div>
+
+      <TnTable
+        :columns="columns"
+        :data="list"
+        :loading="loading"
+        row-key="id"
+        :tree-props="{ children: 'children' }"
+        :ops-width="0"
+        sticky-header
+        data-covers="id,name"
+      >
+        <template #empty>
+          <div class="area-empty">
+            <p>暂无地区数据</p>
+          </div>
+        </template>
+      </TnTable>
+    </section>
+
+    <!-- IP 查询弹窗：登记件 TnDialog + TnForm（DEC-AREA-002） -->
+    <AreaForm ref="formRef" />
+  </div>
+</template>
+
+<style scoped lang="scss">
+.area-page {
+  padding: var(--page-pad);
+  background: var(--tn-050);
+  font-family: var(--tn-font);
+}
+
+.area-card {
+  padding: 14px 16px;
+  border: 1px solid var(--tn-200);
+  border-radius: var(--tn-radius-lg);
+  background: var(--tn-0);
+  box-shadow: var(--shadow);
+}
+
+.area-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: nowrap;
+}
+
+.area-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--tn-900);
+  font-size: var(--fs-title);
+  font-weight: 600;
+
+  &::before {
+    content: '';
+    width: 3px;
+    height: 14px;
+    border-radius: 1px;
+    background: var(--tn-grad-brand);
+  }
+}
+
+.area-card-sub {
+  color: var(--tn-600);
+  font-size: var(--fs-mini);
+  font-weight: 400;
+}
+
+.area-empty {
+  padding: 28px 0 22px;
+  color: var(--tn-600);
+  font-size: var(--fs-aux);
+
+  p {
+    margin: 0;
+  }
+}
+
+.area-card :deep(.el-table .cell) {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+</style>

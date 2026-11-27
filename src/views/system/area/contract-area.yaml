@@ -1,0 +1,55 @@
+# 行政区划（地区管理） · 菜单契约（唯一真相源）· MOD-009 / 菜单 08-行政区划
+# 来源：MD文档/01-系统管理/08-行政区划/产品需求/产品需求-行政区划.md（V1.2 已冻结，范围变更）
+#       DEC-AREA-002（IP 查询保留）/ DEC-AREA-003（菜单沿用原生 id=271）/
+#       DEC-AREA-006（UI 外壳按项目正本重做，后端接口沿用原生 AreaController 零改动）
+# 注意：prototype_approval 由需求方确认 S3 原型后登记，AI 不代填。
+menu: area
+paradigm: tn
+fields:
+  - name: id
+    label: 编号
+    type: number
+    doField: id
+    required: false
+    in_list: true
+    in_form: false
+    in_search: none
+    token: true
+  - name: name
+    label: 地名
+    type: text
+    doField: name
+    required: false
+    in_list: true
+    in_form: false
+    in_search: none
+    token: true
+  - name: ip
+    label: IP
+    type: text
+    required: true
+    in_list: false
+    in_form: true
+    in_search: none
+    token: true
+  - name: result
+    label: 地址
+    type: text
+    required: false
+    in_list: false
+    in_form: true
+    in_search: none
+    token: true
+signature:
+  tokens: [id, name, ip, result]
+  gates: [areaTree, areaIpQuery]
+  allow_dynamic_component: false
+apis:
+  tree: /system/area/tree
+  getByIp: /system/area/get-by-ip
+prototype_approval:
+  status: approved
+  approved_by: 需求方
+  approved_at: 2026-11-27T00:56:03
+  tag: prototype-approved-20261127-0056
+  note: 用户原话「确认」（2026-11-27）；行政区划 S3 原型（只读树表 + IP 查询弹窗，公共块全走登记组件，真实区划数据实测走查通过）
