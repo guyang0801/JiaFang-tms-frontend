@@ -1,0 +1,156 @@
+# 字典管理 · 菜单契约（唯一真相源）· MOD-009 / 菜单 07-字典管理
+# 来源：MD文档/01-系统管理/07-字典管理/产品需求/产品需求-字典管理.md（V1.1 已冻结）
+#       DEC-DICT-001（复用原生字典表与接口）/ DEC-DICT-003（平台级全局，不租户隔离）/
+#       DEC-DICT-004（预置字典 type/value 锁定）/ DEC-DICT-005（左右双栏联动）/
+#       DEC-DICT-006（导出走任务中心，导入不做）
+# 双栏合并 fields：字典类型（DictTypeDO）+ 字典数据（DictDataDO）；
+# id 为两栏共用的 DO 主键名（列 prop 均为 id，分属两张表）。
+# 注意：prototype_approval 由需求方确认 S3 原型后登记，AI 不代填。
+menu: dict
+paradigm: tn
+fields:
+  - name: id
+    label: 字典编号
+    type: number
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: false
+  - name: name
+    label: 字典名称
+    type: text
+    doField: name
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: type
+    label: 字典类型
+    type: text
+    doField: type
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    lock_on_edit: true
+    token: true
+  - name: status
+    label: 状态
+    type: select
+    doField: status
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: remark
+    label: 备注
+    type: text
+    doField: remark
+    required: false
+    in_list: true
+    in_form: true
+    in_search: none
+    token: true
+  - name: createTime
+    label: 创建时间
+    type: date
+    doField: createTime
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: creatorName
+    label: 操作人
+    type: text
+    doField: creatorName
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+  - name: label
+    label: 字典标签
+    type: text
+    doField: label
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: value
+    label: 字典键值
+    type: text
+    doField: value
+    required: true
+    in_list: true
+    in_form: true
+    in_search: none
+    lock_on_edit: true
+    token: true
+  - name: dictType
+    label: 所属类型
+    type: text
+    doField: dictType
+    required: true
+    in_list: true
+    in_form: true
+    in_search: none
+    lock_on_edit: true
+    token: true
+  - name: sort
+    label: 排序
+    type: number
+    doField: sort
+    required: false
+    in_list: true
+    in_form: true
+    in_search: none
+    token: true
+  - name: colorType
+    label: 颜色样式
+    type: select
+    doField: colorType
+    required: false
+    in_list: true
+    in_form: true
+    in_search: none
+    token: true
+  # 右栏查询条件（PRD §13.2 注：恰好 2 个，类型由左栏联动带出不重复参与查询）
+  - name: queryLabel
+    label: 标签查询
+    type: text
+    required: false
+    in_list: false
+    in_form: false
+    in_search: true
+    token: false
+  - name: queryStatus
+    label: 状态查询
+    type: select
+    required: false
+    in_list: false
+    in_form: false
+    in_search: true
+    token: false
+signature:
+  tokens: [name, type, status, remark, createTime, creatorName, label, value, dictType, sort, colorType]
+  gates: [dictSearch, dictAdvanced, dictTypeColumns, dictTypeCreate, dictTypeUpdate, dictTypeToggle, dictTypeDelete, dictTypeDetail, dictTypeExport, dictDataColumns, dictDataCreate, dictDataUpdate, dictDataToggle, dictDataDelete, dictDataDetail]
+  allow_dynamic_component: false
+apis:
+  typePage: /system/dict-type/page
+  typeGet: /system/dict-type/get
+  typeCreate: /system/dict-type/create
+  typeUpdate: /system/dict-type/update
+  typeDelete: /system/dict-type/delete
+  dataPage: /system/dict-data/page
+  dataCreate: /system/dict-data/create
+  dataUpdate: /system/dict-data/update
+  dataDelete: /system/dict-data/delete
+  # 导出三件套：exportTask=POST 提交任务（S3 即已登记）；exportTaskGet/exportTaskDownload=V1.1 补登的查询与下载
+  exportTask: /system/dict/export-task
+  exportTaskGet: /system/dict/export-task/{id}
+  exportTaskDownload: /system/dict/export-task/{id}/download

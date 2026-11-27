@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
 
 /**
  * 异步导出任务（公共能力 io.export 的方法层）
@@ -50,7 +50,8 @@ export function useExportTask<T>(api: ExportTaskApi<T>) {
 
   const submitExport = async (params: T, fileName: string) => {
     const created = await api.submit(params)
-    const item: ExportTaskItem = {
+    // reactive 包装：syncTask 闭包与模板必须持有同一代理，否则轮询改 status 不触发重渲染
+    const item = reactive<ExportTaskItem>({
       id: created.id,
       name: created.fileName || fileName,
       type: '导出',
@@ -58,7 +59,7 @@ export function useExportTask<T>(api: ExportTaskApi<T>) {
       tone: 'primary',
       summary: '生成中…',
       time: new Date().toLocaleString('zh-CN', { hour12: false })
-    }
+    } as ExportTaskItem)
     tasks.value.unshift(item)
     polling.set(item.id, window.setTimeout(() => syncTask(item), 800))
     return item
