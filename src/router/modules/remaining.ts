@@ -72,6 +72,27 @@ const remainingRouter: AppRouteRecordRaw[] = [
     ]
   },
   {
+    path: '/system/organization',
+    component: Layout,
+    name: 'SystemOrganizationRoot',
+    meta: {
+      hidden: true
+    },
+    children: [
+      {
+        path: '',
+        component: () => import('@/views/system/organization/index.vue'),
+        name: 'SystemOrganizationPrototype',
+        meta: {
+          title: '组织管理',
+          noCache: true,
+          hidden: true,
+          canTo: true
+        }
+      }
+    ]
+  },
+  {
     path: '/user',
     component: Layout,
     name: 'UserInfo',
