@@ -1,153 +1,156 @@
-<template>
-  <Dialog v-model="dialogVisible" title="菜单权限">
-    <el-form ref="formRef" v-loading="formLoading" :model="formData" label-width="80px">
-      <el-form-item label="角色名称">
-        <el-tag>{{ formData.name }}</el-tag>
-      </el-form-item>
-      <el-form-item label="角色标识">
-        <el-tag>{{ formData.code }}</el-tag>
-      </el-form-item>
-      <el-form-item label="菜单权限">
-        <el-card class="w-full h-400px !overflow-y-scroll" shadow="never">
-          <template #header>
-            全选/全不选:
-            <el-switch
-              v-model="treeNodeAll"
-              active-text="是"
-              inactive-text="否"
-              inline-prompt
-              @change="handleCheckedTreeNodeAll"
-            />
-            全部展开/折叠:
-            <el-switch
-              v-model="menuExpand"
-              active-text="展开"
-              inactive-text="折叠"
-              inline-prompt
-              @change="handleCheckedTreeExpand"
-            />
-          </template>
-          <el-tree
-            ref="treeRef"
-            :data="menuOptions"
-            :props="defaultProps"
-            empty-text="加载中，请稍候"
-            node-key="id"
-            show-checkbox
-          />
-        </el-card>
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
 <script lang="ts" setup>
-import { defaultProps, handleTree } from '@/utils/tree'
-import * as RoleApi from '@/api/system/role'
+// 角色菜单权限弹窗（PRD §6 卡片3：三级树，按钮为树节点；V1.3 裁决）
+// 树本体为登记件 TnPermissionTree：勾父带子孙、半选父级随 v-model 一并提交（对齐 assignRoleMenu 口径）
+// 工具行（全选/全不选/展开全部/收起全部）由 TnPermissionTree 内部渲染
+import { reactive, ref } from 'vue'
+import { TnButton } from '@/components/TnButton'
+import { TnDrawer } from '@/components/TnDrawer'
+import { TnPermissionTree } from '@/components/TnPermissionTree'
 import * as MenuApi from '@/api/system/menu'
 import * as PermissionApi from '@/api/system/permission'
+import { handleTree } from '@/utils/tree'
+import { visibleMenusOf } from './role-options'
 
 defineOptions({ name: 'SystemRoleAssignMenuForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+const message = useMessage()
+const emit = defineEmits(['success'])
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+const visible = ref(false)
+const submitting = ref(false)
+const treeLoading = ref(false)
+
 const formData = reactive({
   id: undefined as number | undefined,
   name: '',
   code: '',
-  menuIds: []
+  menuIds: [] as number[]
 })
-const formRef = ref() // 表单 Ref
-const menuOptions = ref<any[]>([]) // 菜单树形结构
-const menuExpand = ref(false) // 展开/折叠
-const treeRef = ref() // 菜单树组件 Ref
-const treeNodeAll = ref(false) // 全选/全不选
 
-/** 打开弹窗 */
-const open = async (row: RoleApi.RoleVO) => {
-  dialogVisible.value = true
-  resetForm()
-  // 设置数据
+const menuTree = ref<any[]>([])
+
+/** 打开弹窗：先加载菜单树再回填已存权限（含半选父级），树自动计算勾选/半选态 */
+const open = async (row: any) => {
+  visible.value = true
   formData.id = row.id
   formData.name = row.name
   formData.code = row.code
-  formLoading.value = true
+  formData.menuIds = []
+  treeLoading.value = true
   try {
-    // 加载 Menu 列表。注意，必须放在前面，不然下面 setChecked 没数据节点
-    menuOptions.value = handleTree(await MenuApi.getSimpleMenusList())
+    menuTree.value = handleTree(visibleMenusOf(await MenuApi.getSimpleMenusList()))
     formData.menuIds = await PermissionApi.getRoleMenuList(row.id)
-    // 设置选中
-    formData.menuIds.forEach((menuId: number) => {
-      treeRef.value.setChecked(menuId, true, false)
-    })
   } finally {
-    formLoading.value = false
+    treeLoading.value = false
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+defineExpose({ open })
 
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
+/** 提交：TnPermissionTree 的 v-model 已含全选 key + 半选父级 key，直接提交 */
+const submit = async () => {
+  if (!formData.menuIds.length) {
+    message.warning('一个都不勾选时，该角色账号登录后看不到任何业务菜单，请确认')
+  }
+  submitting.value = true
   try {
-    const data = {
+    await PermissionApi.assignRoleMenu({
       roleId: formData.id!,
-      menuIds: [
-        ...(treeRef.value.getCheckedKeys(false) as unknown as Array<number>), // 获得当前选中节点
-        ...(treeRef.value.getHalfCheckedKeys() as unknown as Array<number>) // 获得半选中的父节点
-      ]
-    }
-    await PermissionApi.assignRoleMenu(data)
-    message.success(t('common.updateSuccess'))
-    dialogVisible.value = false
-    // 发送操作成功的事件
+      menuIds: formData.menuIds
+    })
+    message.success('菜单权限已保存')
+    visible.value = false
     emit('success')
+  } catch {
+    // 请求层已统一提示
   } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  // 重置选项
-  treeNodeAll.value = false
-  menuExpand.value = false
-  // 重置表单
-  Object.assign(formData, {
-    id: undefined,
-    name: '',
-    code: '',
-    menuIds: []
-  })
-  treeRef.value?.setCheckedNodes([])
-  formRef.value?.resetFields()
-}
-
-/** 全选/全不选 */
-const handleCheckedTreeNodeAll = () => {
-  treeRef.value.setCheckedNodes(treeNodeAll.value ? menuOptions.value : [])
-}
-
-/** 展开/折叠全部 */
-const handleCheckedTreeExpand = () => {
-  const nodes = treeRef.value?.store.nodesMap
-  for (let node in nodes) {
-    if (nodes[node].expanded === menuExpand.value) {
-      continue
-    }
-    nodes[node].expanded = menuExpand.value
+    submitting.value = false
   }
 }
 </script>
+
+<template>
+  <TnDrawer
+    :model-value="visible"
+    title="功能权限"
+    size="500px"
+    @update:modelValue="visible = $event"
+  >
+    <div v-loading="treeLoading" class="assign-menu">
+      <div class="role-brief">
+        <div class="brief-item">
+          <span class="brief-label">角色名称</span>
+          <span class="brief-value">{{ formData.name || '-' }}</span>
+        </div>
+        <div class="brief-item">
+          <span class="brief-label">角色标识</span>
+          <span class="brief-value">{{ formData.code || '-' }}</span>
+        </div>
+      </div>
+
+      <div class="tree-wrap" data-token="menuIds">
+        <TnPermissionTree v-model="formData.menuIds" :data="menuTree" />
+      </div>
+      <p class="tree-tip">勾父自动带子孙；按钮挂在对应菜单下作为独立树节点；取消子节点致父部分勾选时父呈半选态并一并提交。</p>
+    </div>
+
+    <template #footer>
+      <div class="drawer-foot">
+        <TnButton @click="visible = false">取 消</TnButton>
+        <TnButton variant="primary" :loading="submitting" @click="submit">
+          {{ submitting ? '保存中…' : '确 定' }}
+        </TnButton>
+      </div>
+    </template>
+  </TnDrawer>
+</template>
+
+<style scoped lang="scss">
+.assign-menu {
+  min-height: 320px;
+}
+
+.drawer-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.role-brief {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 12px;
+}
+
+.brief-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brief-label {
+  color: var(--tn-600);
+  font-size: var(--fs-aux);
+}
+
+.brief-value {
+  color: var(--tn-800);
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+
+.tree-wrap {
+  max-height: 420px;
+  padding: 8px 10px;
+  overflow: auto;
+  border: 1px solid var(--tn-200);
+  border-radius: var(--tn-radius-md);
+  background: var(--tn-050);
+}
+
+.tree-tip {
+  margin: 10px 0 0;
+  color: var(--tn-600);
+  font-size: var(--fs-aux);
+  line-height: 1.7;
+}
+</style>

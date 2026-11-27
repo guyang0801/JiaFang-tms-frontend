@@ -1,0 +1,127 @@
+# 角色管理 · 菜单契约（唯一真相源）· MOD-009 / 菜单 04-角色管理
+# 来源：MD文档/01-系统管理/04-角色管理/产品需求/产品需求-角色管理.md（V0.3 已冻结）
+#       Q-R01（字段级授权二期）/ Q-R02（原生五档+租户隔离）/ Q-R03（建租户预置驻场只读）/
+#       Q-R04（按角色批量配成员，追加式）/ Q-R05（code 系统生成锁定）/ Q-R06（分步不向导）/ Q-R07（表头全选仅当前筛选集）
+# 注意：prototype_approval 由需求方确认后登记，AI 不代填。
+menu: role
+paradigm: tn
+fields:
+  - name: name
+    label: 角色名称
+    type: text
+    doField: name
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: code
+    label: 角色标识
+    type: text
+    doField: code
+    required: false
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: type
+    label: 角色类型
+    type: select
+    doField: type
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: sort
+    label: 显示顺序
+    type: number
+    doField: sort
+    required: true
+    in_list: true
+    in_form: true
+    in_search: none
+    token: true
+  - name: status
+    label: 状态
+    type: select
+    doField: status
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: remark
+    label: 备注
+    type: text
+    doField: remark
+    required: false
+    in_list: true
+    in_form: true
+    in_search: none
+    token: true
+  - name: createTime
+    label: 创建时间
+    type: date
+    doField: createTime
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: operator
+    label: 操作人
+    type: text
+    doField: operator
+    required: false
+    in_list: true
+    in_form: false
+    in_search: none
+    token: true
+  - name: dataScope
+    label: 数据范围
+    type: select
+    doField: dataScope
+    required: false
+    in_list: false
+    in_form: true
+    in_search: none
+    token: true
+  - name: dataScopeDeptIds
+    label: 指定部门
+    type: tree
+    doField: dataScopeDeptIds
+    required: false
+    in_list: false
+    in_form: true
+    in_search: none
+    token: true
+  - name: menuIds
+    label: 菜单权限勾选
+    type: tree
+    doField: menuIds
+    required: false
+    in_list: false
+    in_form: true
+    in_search: none
+    token: true
+  - name: userIds
+    label: 角色成员
+    type: list
+    doField: userIds
+    required: false
+    in_list: false
+    in_form: true
+    in_search: none
+    token: true
+signature:
+  tokens: [name, code, type, sort, status, remark, createTime, operator, dataScope, dataScopeDeptIds, menuIds, userIds]
+  gates: [roleSearch, roleAdvanced, roleColumns, roleCreate, roleUpdate, roleToggle, roleDelete, roleDetail, roleMenuPerm, roleDataPerm, roleMembers, roleExport]
+  allow_dynamic_component: false
+apis:
+  page: /system/role/page
+  get: /system/role/get
+  create: /system/role/create
+  update: /system/role/update
+  delete: /system/role/delete
+  deleteList: /system/role/delete-list

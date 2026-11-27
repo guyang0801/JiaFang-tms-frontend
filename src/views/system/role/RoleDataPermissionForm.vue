@@ -1,169 +1,205 @@
-<template>
-  <Dialog v-model="dialogVisible" title="数据权限" width="800">
-    <el-form ref="formRef" v-loading="formLoading" :model="formData" label-width="80px">
-      <el-form-item label="角色名称">
-        <el-tag>{{ formData.name }}</el-tag>
-      </el-form-item>
-      <el-form-item label="角色标识">
-        <el-tag>{{ formData.code }}</el-tag>
-      </el-form-item>
-      <el-form-item label="权限范围">
-        <el-select v-model="formData.dataScope">
-          <el-option
-            v-for="item in getIntDictOptions(DICT_TYPE.SYSTEM_DATA_SCOPE)"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
-      </el-form-item>
-    </el-form>
-    <el-form-item
-      v-if="formData.dataScope === SystemDataScopeEnum.DEPT_CUSTOM"
-      label="部门范围"
-      label-width="80px"
-    >
-      <el-card class="w-full h-400px !overflow-y-scroll" shadow="never">
-        <template #header>
-          全选/全不选:
-          <el-switch
-            v-model="treeNodeAll"
-            active-text="是"
-            inactive-text="否"
-            inline-prompt
-            @change="handleCheckedTreeNodeAll()"
-          />
-          全部展开/折叠:
-          <el-switch
-            v-model="deptExpand"
-            active-text="展开"
-            inactive-text="折叠"
-            inline-prompt
-            @change="handleCheckedTreeExpand"
-          />
-          父子联动(选中父节点，自动选择子节点):
-          <el-switch v-model="checkStrictly" active-text="是" inactive-text="否" inline-prompt />
-        </template>
-        <el-tree
-          ref="treeRef"
-          :check-strictly="!checkStrictly"
-          :data="deptOptions"
-          :props="defaultProps"
-          default-expand-all
-          empty-text="加载中，请稍后"
-          node-key="id"
-          show-checkbox
-        />
-      </el-card>
-    </el-form-item>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
 <script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { defaultProps, handleTree } from '@/utils/tree'
-import { SystemDataScopeEnum } from '@/utils/constants'
-import * as RoleApi from '@/api/system/role'
+// 角色数据权限弹窗（PRD §6 卡片4：原生五档 + 指定部门组织树；Q-R02 裁决）
+// 范围下拉为登记件 TnSelect；指定部门档勾选树为登记件 TnPermissionTree（父子联动、半选一并提交）
+import { nextTick, reactive, ref } from 'vue'
+import { TnButton } from '@/components/TnButton'
+import { TnDrawer } from '@/components/TnDrawer'
+import { TnPermissionTree } from '@/components/TnPermissionTree'
+import { TnSelect } from '@/components/TnSelect'
 import * as DeptApi from '@/api/system/dept'
 import * as PermissionApi from '@/api/system/permission'
+import { handleTree } from '@/utils/tree'
+import { DATA_SCOPE_ALL, DATA_SCOPE_DEPT_CUSTOM, dataScopeLabelOf, dataScopeOptions } from './role-options'
 
 defineOptions({ name: 'SystemRoleDataPermissionForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+const message = useMessage()
+const emit = defineEmits(['success'])
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+const visible = ref(false)
+const submitting = ref(false)
+const loading = ref(false)
+
 const formData = reactive({
   id: undefined as number | undefined,
   name: '',
   code: '',
-  dataScope: undefined as number | undefined,
-  dataScopeDeptIds: []
+  dataScope: DATA_SCOPE_ALL as number,
+  dataScopeDeptIds: [] as number[]
 })
-const formRef = ref() // 表单 Ref
-const deptOptions = ref<any[]>([]) // 部门树形结构
-const deptExpand = ref(true) // 展开/折叠
-const treeRef = ref() // 菜单树组件 Ref
-const treeNodeAll = ref(false) // 全选/全不选
-const checkStrictly = ref(true) // 是否严格模式，即父子不关联
 
-/** 打开弹窗 */
-const open = async (row: RoleApi.RoleVO) => {
-  dialogVisible.value = true
-  resetForm()
-  // 加载 Dept 列表。注意，必须放在前面，不然下面 setChecked 没数据节点
-  deptOptions.value = handleTree(await DeptApi.getSimpleDeptList())
-  // 设置数据
+const deptTree = ref<any[]>([])
+
+const scopeTip: Record<number, string> = {
+  1: '租户内全部数据；集团角色配合切换租户查看明细',
+  2: '仅可见勾选业务组（部门）的数据',
+  3: '仅本业务组（部门）数据',
+  4: '本业务组及其下级业务组数据',
+  5: '仅本人创建的数据'
+}
+
+/** 打开弹窗：加载组织树并回填已存范围/部门 */
+const open = async (row: any) => {
+  visible.value = true
   formData.id = row.id
   formData.name = row.name
   formData.code = row.code
-  formData.dataScope = row.dataScope
-  await nextTick()
-  // 需要在 DOM 渲染完成后，再设置选中状态
-  row.dataScopeDeptIds?.forEach((deptId: number): void => {
-    treeRef.value.setChecked(deptId, true, false)
-  })
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  formLoading.value = true
+  formData.dataScope = row.dataScope ?? DATA_SCOPE_ALL
+  formData.dataScopeDeptIds = row.dataScopeDeptIds || []
+  loading.value = true
   try {
-    const data = {
-      roleId: formData.id!,
-      dataScope: formData.dataScope!,
-      dataScopeDeptIds:
-        formData.dataScope !== SystemDataScopeEnum.DEPT_CUSTOM
-          ? []
-          : (treeRef.value.getCheckedKeys(false) as number[])
+    if (!deptTree.value.length) {
+      deptTree.value = handleTree(await DeptApi.getSimpleDeptList())
     }
-    await PermissionApi.assignRoleDataScope(data)
-    message.success(t('common.updateSuccess'))
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
   } finally {
-    formLoading.value = false
+    loading.value = false
   }
+  await nextTick()
 }
+defineExpose({ open })
 
-/** 重置表单 */
-const resetForm = () => {
-  // 重置选项
-  treeNodeAll.value = false
-  deptExpand.value = true
-  checkStrictly.value = true
-  // 重置表单
-  Object.assign(formData, {
-    id: undefined,
-    name: '',
-    code: '',
-    dataScope: undefined,
-    dataScopeDeptIds: []
-  })
-  treeRef.value?.setCheckedNodes([])
-  formRef.value?.resetFields()
-}
+const isCustomScope = () => formData.dataScope === DATA_SCOPE_DEPT_CUSTOM
 
-/** 全选/全不选 */
-const handleCheckedTreeNodeAll = () => {
-  treeRef.value.setCheckedNodes(treeNodeAll.value ? deptOptions.value : [])
-}
-
-/** 展开/折叠全部 */
-const handleCheckedTreeExpand = () => {
-  const nodes = treeRef.value?.store.nodesMap
-  for (let node in nodes) {
-    if (nodes[node].expanded === deptExpand.value) {
-      continue
-    }
-    nodes[node].expanded = deptExpand.value
+/** 提交：指定部门档位必须勾选部门；其他档位清空部门勾选 */
+const submit = async () => {
+  if (isCustomScope() && !formData.dataScopeDeptIds.length) {
+    message.warning('「指定部门」档位需至少勾选一个部门')
+    return
+  }
+  submitting.value = true
+  try {
+    await PermissionApi.assignRoleDataScope({
+      roleId: formData.id!,
+      dataScope: formData.dataScope,
+      dataScopeDeptIds: isCustomScope() ? formData.dataScopeDeptIds : []
+    })
+    message.success(`数据范围已设为「${dataScopeLabelOf(formData.dataScope)}」`)
+    visible.value = false
+    emit('success')
+  } catch {
+    // 请求层已统一提示
+  } finally {
+    submitting.value = false
   }
 }
 </script>
+
+<template>
+  <TnDrawer
+    :model-value="visible"
+    title="数据权限"
+    size="500px"
+    @update:modelValue="visible = $event"
+  >
+    <div v-loading="loading" class="data-perm">
+      <div class="role-brief">
+        <div class="brief-item">
+          <span class="brief-label">角色名称</span>
+          <span class="brief-value">{{ formData.name || '-' }}</span>
+        </div>
+        <div class="brief-item">
+          <span class="brief-label">角色标识</span>
+          <span class="brief-value">{{ formData.code || '-' }}</span>
+        </div>
+      </div>
+
+      <div class="scope-field" data-token="dataScope">
+        <div class="field-label">数据范围</div>
+        <TnSelect v-model="formData.dataScope" :options="dataScopeOptions" placeholder="请选择数据范围" />
+        <p class="scope-tip">{{ scopeTip[formData.dataScope] || '' }}</p>
+      </div>
+
+      <div v-if="isCustomScope()" class="scope-field" data-token="dataScopeDeptIds">
+        <div class="field-label">指定部门</div>
+        <div class="tree-wrap">
+          <TnPermissionTree
+            v-model="formData.dataScopeDeptIds"
+            :data="deptTree"
+            :show-toolbar="false"
+            default-expand-all
+            empty-text="暂无组织数据"
+          />
+        </div>
+        <p class="tree-tip">部门树父子联动；勾选父级自动带子级，取消部分子级时父级呈半选态并一并提交。</p>
+      </div>
+    </div>
+
+    <template #footer>
+      <div class="drawer-foot">
+        <TnButton @click="visible = false">取 消</TnButton>
+        <TnButton variant="primary" :loading="submitting" @click="submit">
+          {{ submitting ? '保存中…' : '确 定' }}
+        </TnButton>
+      </div>
+    </template>
+  </TnDrawer>
+</template>
+
+<style scoped lang="scss">
+.data-perm {
+  min-height: 200px;
+}
+
+.drawer-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.role-brief {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 14px;
+}
+
+.brief-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brief-label {
+  color: var(--tn-600);
+  font-size: var(--fs-aux);
+}
+
+.brief-value {
+  color: var(--tn-800);
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+
+.scope-field {
+  margin-bottom: 14px;
+}
+
+.field-label {
+  margin-bottom: 6px;
+  color: var(--tn-700);
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+
+.scope-tip {
+  margin: 6px 0 0;
+  color: var(--tn-600);
+  font-size: var(--fs-aux);
+  line-height: 1.7;
+}
+
+.tree-wrap {
+  max-height: 320px;
+  padding: 8px 10px;
+  overflow: auto;
+  border: 1px solid var(--tn-200);
+  border-radius: var(--tn-radius-md);
+  background: var(--tn-050);
+}
+
+.tree-tip {
+  margin: 8px 0 0;
+  color: var(--tn-600);
+  font-size: var(--fs-aux);
+  line-height: 1.7;
+}
+</style>

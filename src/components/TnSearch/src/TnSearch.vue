@@ -11,7 +11,9 @@ const props = defineProps({
   // 已选高级条件：[{ label, value }]，以 tag 显示在关键字框下方
   conditions: { type: Array as any, default: () => [] },
   // 高级搜索按钮角标数量（默认取 conditions.length）
-  advCount: { type: Number, default: undefined }
+  advCount: { type: Number, default: undefined },
+  // 是否显示「高级搜索」按钮；抽屉内简单搜索等场景可关闭（2026-11-26 需求方：成员抽屉搜索区用公共组件）
+  showAdvanced: { type: Boolean, default: true }
 })
 
 const emit = defineEmits<{
@@ -42,7 +44,7 @@ const badge = computed(() => props.advCount ?? props.conditions.length ?? 0)
       </div>
       <div class="tn-search-btns">
         <TnButton variant="soft" icon="ep:search" @click="emit('search', keyword)">搜索</TnButton>
-        <TnButton icon="ep:filter" @click="emit('advanced')">
+        <TnButton v-if="showAdvanced" icon="ep:filter" @click="emit('advanced')">
           高级搜索<span v-if="badge" class="tn-adv-count">{{ badge }}</span>
         </TnButton>
         <TnButton @click="keyword=''; emit('reset')">重置</TnButton>

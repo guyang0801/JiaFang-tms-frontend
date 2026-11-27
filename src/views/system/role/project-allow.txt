@@ -1,0 +1,13 @@
+# 角色管理原型：公共工具/API 白名单（逐项登记，禁通配业务目录）
+# 组件 @/components/Tn* 走四件套登记，不在此处登记
+
+@/api/system/role
+@/api/system/menu
+@/api/system/dept
+@/api/system/permission
+# 公共能力方法层（capabilities.yaml provider 登记）
+@/hooks/web/useConfirm
+@/hooks/web/useDirtyCheck
+@/hooks/web/useExportTask
+@/utils/formatTime
+@/utils/tree
