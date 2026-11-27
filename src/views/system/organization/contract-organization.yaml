@@ -1,0 +1,107 @@
+# 组织管理 · 菜单契约（唯一真相源）· MOD-009 / 菜单 02-组织管理
+# 来源：MD文档/01-系统管理/02-组织管理/产品需求/产品需求-组织管理.md（V2.1 待冻结）
+#       DEC-ORG-001 复用芋道部门树 / DEC-ORG-002 授权不在本菜单 /
+#       DEC-ORG-003 最多五级 / DEC-ORG-004 租户硬隔离 / DEC-ORG-005 导入导出 /
+#       DEC-ORG-006 0 级根组织系统预置、新增挂当前选中组织、无自定义层级名称
+# 注意：prototype_approval 由需求方确认后登记，AI 不代填。
+menu: organization
+paradigm: tn
+fields:
+  - name: name
+    label: 组织名称
+    type: text
+    doField: name
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: code
+    label: 组织编码
+    type: text
+    doField: code
+    required: false
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: parentId
+    label: 父节点
+    type: select
+    doField: parentId
+    required: false
+    in_list: false
+    in_form: true
+    in_search: none
+    token: true
+  - name: sort
+    label: 排序
+    type: number
+    doField: sort
+    required: false
+    in_list: false
+    in_form: true
+    in_search: none
+    token: true
+  - name: depth
+    label: 层级深度
+    type: number
+    doField: depth
+    required: false
+    in_list: true
+    in_form: false
+    in_search: none
+    token: true
+  - name: status
+    label: 状态
+    type: select
+    doField: status
+    required: false
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: leader
+    label: 负责人
+    type: text
+    doField: leader
+    required: false
+    in_list: true
+    in_form: true
+    in_search: none
+    token: true
+  - name: remark
+    label: 备注
+    type: text
+    doField: remark
+    required: false
+    in_list: false
+    in_form: true
+    in_search: none
+    token: true
+signature:
+  tokens: [name, code, parentId, sort, depth, status, leader, remark]
+  gates: [orgSearch, orgAdvanced, orgColumns, orgCreate, orgUpdate, orgToggle, orgDelete, orgDetail, orgImport, orgExport, orgMove]
+  allow_dynamic_component: false
+apis:
+  page: /system/organization/page
+  get: /system/organization/get
+  create: /system/organization/create
+  update: /system/organization/update
+  delete: /system/organization/delete
+  toggle: /system/organization/toggle
+  move: /system/organization/move
+  import: /system/organization/import
+  export: /system/organization/export
+  # S5 补登（D-ORG-02，V1.2）：任务中心状态轮询/下载 + 导入失败明细下载
+  exportGet: /system/organization/export/{id}
+  exportDownload: /system/organization/export/download
+  importFailureExport: /system/organization/import-failure-export
+# 需求方 2026-11-27「冻结」确认组织管理 S3 原型（PRD V2.1 / DEC-ORG-001~006）后登记
+# V1.2（2026-11-27 S5）：补登任务中心两端点与导入失败明细下载；字段/语义区不变
+prototype_approval:
+  status: approved
+  approved_by: 需求方
+  approved_at: 2026-11-27T00:58:00
+  tag: prototype-approved-20261127-0058
+  note: 用户原话「冻结」；组织管理 S3 原型（左树右表+0级根组织+单信息块表单+详情+导入导出+移动，公共块全走登记组件）
