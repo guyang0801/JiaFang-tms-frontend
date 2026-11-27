@@ -12,7 +12,20 @@ export interface NoticeVO {
 }
 
 // 查询公告列表
-export const getNoticePage = (params: PageParam) => {
+export interface NoticeQueryCondition {
+  field: string
+  op: string
+  value?: any
+  value2?: any
+}
+
+export interface NoticePageReqVO extends PageParam {
+  /** 多关键字：公告标题，逗号分隔 */
+  keyword?: string
+  conditions?: NoticeQueryCondition[]
+}
+
+export const getNoticePage = (params: NoticePageReqVO) => {
   return request.get({ url: '/system/notice/page', params })
 }
 
@@ -42,6 +55,7 @@ export const deleteNoticeList = (ids: number[]) => {
 }
 
 // 推送公告，transport 为推送方式：WEBSOCKET、SSE
-export const pushNotice = (id: number, transport: 'WEBSOCKET' | 'SSE' = 'WEBSOCKET') => {
-  return request.post({ url: '/system/notice/push?id=' + id + '&transport=' + transport })
+// 推送通知公告（S5 补点：改站内信广播，入参仅 id；原 WebSocket/SSE 通道已移除）
+export const pushNotice = (id: number) => {
+  return request.post({ url: '/system/notice/push?id=' + id })
 }

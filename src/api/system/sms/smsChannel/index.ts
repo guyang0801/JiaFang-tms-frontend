@@ -13,7 +13,20 @@ export interface SmsChannelVO {
 }
 
 // 查询短信渠道列表
-export const getSmsChannelPage = (params: PageParam) => {
+export interface SmsChannelQueryCondition {
+  field: string
+  op: string
+  value?: any
+  value2?: any
+}
+
+export interface SmsChannelPageReqVO extends PageParam {
+  /** 多关键字：短信签名，逗号分隔 */
+  keyword?: string
+  conditions?: SmsChannelQueryCondition[]
+}
+
+export const getSmsChannelPage = (params: SmsChannelPageReqVO) => {
   return request.get({ url: '/system/sms-channel/page', params })
 }
 

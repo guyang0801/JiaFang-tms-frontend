@@ -1,0 +1,104 @@
+# 我的站内信 · 菜单契约（唯一真相源）· MOD-009 / 菜单 11-消息中心（DEC-MSG-004 B 路线）
+# 来源：MD文档/01-系统管理/11-消息中心/产品需求/产品需求-消息中心.md V1.1（§13.1 我的列）
+# 页面：前端静态路由 /user/notify-message（MyNotifyMessage，顶栏铃铛入口，无菜单行；差异 #1 2026-11-27 用户裁决改登记口径对齐 remaining.ts 实现）；组件 src/views/system/notify/my/index.vue
+# 数据归属：本人消息（my-page 服务端按登录人过滤）；平台级全局 DO 沿用
+# 注意：prototype_approval 由需求方确认 S3 原型后登记，AI 不代填。
+# 需求方 2026-11-27「原型冻结」确认消息中心 S3 原型后登记
+prototype_approval:
+  status: approved
+  approved_by: 需求方
+  approved_at: 2026-11-27T17:51:56
+  tag: prototype-approved-20261127-1751
+  note: 用户原话「原型冻结」；消息中心全子树 10 页 Tn 化（DEC-MSG-004/005），三道门禁全 PASS
+menu: my-notify
+paradigm: tn
+fields:
+  - name: id
+    label: 编号
+    type: number
+    required: false
+    in_list: false
+    in_form: false
+    in_search: false
+    token: false
+  - name: templateNickname
+    label: 发送人名称
+    type: text
+    doField: templateNickname
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+  - name: createTime
+    label: 发送时间
+    type: date
+    doField: createTime
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: templateType
+    label: 类型
+    type: select
+    doField: templateType
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+  - name: templateContent
+    label: 消息内容
+    type: text
+    doField: templateContent
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+  - name: readStatus
+    label: 是否已读
+    type: select
+    doField: readStatus
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: readTime
+    label: 阅读时间
+    type: date
+    doField: readTime
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+  - name: templateCode
+    label: 模板编码
+    type: text
+    doField: templateCode
+    required: false
+    in_list: false
+    in_form: false
+    in_search: false
+    token: true
+  - name: templateParams
+    label: 模板参数
+    type: text
+    doField: templateParams
+    required: false
+    in_list: false
+    in_form: false
+    in_search: false
+    token: true
+signature:
+  tokens: [templateNickname, templateContent, templateType, readStatus, readTime, createTime, templateCode, templateParams]
+  gates: [mySearch, myAdvanced, myRead, myReadAll, myDelete, myDetail, myColumns]
+  allow_dynamic_component: false
+apis:
+  myPage: /system/notify-message/my-page
+  updateRead: /system/notify-message/update-read
+  updateAllRead: /system/notify-message/update-all-read
+  messageDelete: /system/notify-message/delete

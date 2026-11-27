@@ -1,0 +1,99 @@
+# 通知公告 · 菜单契约（唯一真相源）· 消息中心子树（DEC-MSG-005 纳入本期 Tn 化）
+# 来源：MD文档/01-系统管理/11-消息中心/产品需求/产品需求-消息中心.md V1.2（DEC-MSG-005）
+# 页面：原生菜单 /system/notice；组件 src/views/system/notice/index.vue
+# 推送口径（原型态）：推送 = 把公告内容发站内信给用户（POST /system/notice/push），执行前二次确认
+# 查询条件沿原生：公告标题 / 公告状态；公告类型字典 system_notice_type：通知 1 / 公告 2
+# 注意：prototype_approval 由需求方确认 S3 原型后登记，AI 不代填。
+# 需求方 2026-11-27「原型冻结」确认消息中心 S3 原型后登记
+prototype_approval:
+  status: approved
+  approved_by: 需求方
+  approved_at: 2026-11-27T17:51:56
+  tag: prototype-approved-20261127-1751
+  note: 用户原话「原型冻结」；消息中心全子树 10 页 Tn 化（DEC-MSG-004/005），三道门禁全 PASS
+menu: notice
+paradigm: tn
+fields:
+  - name: id
+    label: 公告编号
+    type: number
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: false
+  - name: title
+    label: 公告标题
+    type: text
+    doField: title
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: type
+    label: 公告类型
+    type: select
+    doField: type
+    required: true
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: content
+    label: 公告内容
+    type: text
+    doField: content
+    required: true
+    in_list: false
+    in_form: true
+    in_search: false
+    token: true
+  - name: status
+    label: 状态
+    type: select
+    doField: status
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: remark
+    label: 备注
+    type: text
+    doField: remark
+    required: false
+    in_list: false
+    in_form: true
+    in_search: false
+    token: true
+  - name: creatorName
+    label: 操作人
+    type: text
+    doField: creatorName
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+  - name: createTime
+    label: 创建时间
+    type: date
+    doField: createTime
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+signature:
+  tokens: [title, type, content, status, remark, creatorName, createTime]
+  gates: [noticeSearch, noticeAdvanced, noticeColumns, noticeCreate, noticeUpdate, noticeDelete, noticePush]
+  allow_dynamic_component: false
+apis:
+  noticePage: /system/notice/page
+  noticeGet: /system/notice/get
+  noticeCreate: /system/notice/create
+  noticeUpdate: /system/notice/update
+  noticeDelete: /system/notice/delete
+  noticeDeleteList: /system/notice/delete-list
+  noticePush: /system/notice/push

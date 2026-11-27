@@ -30,7 +30,20 @@ export const getSimpleNotifyTemplateList = async () => {
 }
 
 // 查询站内信模板列表
-export const getNotifyTemplatePage = async (params: PageParam) => {
+export interface NotifyTemplateQueryCondition {
+  field: string
+  op: string
+  value?: any
+  value2?: any
+}
+
+export interface NotifyTemplatePageReqVO extends PageParam {
+  /** 多关键字：模板名称/编码，逗号分隔 */
+  keyword?: string
+  conditions?: NotifyTemplateQueryCondition[]
+}
+
+export const getNotifyTemplatePage = async (params: NotifyTemplatePageReqVO) => {
   return await request.get({ url: '/system/notify-template/page', params })
 }
 

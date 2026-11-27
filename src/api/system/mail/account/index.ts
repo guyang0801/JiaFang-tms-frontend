@@ -13,7 +13,20 @@ export interface MailAccountVO {
 }
 
 // 查询邮箱账号列表
-export const getMailAccountPage = async (params: PageParam) => {
+export interface MailAccountQueryCondition {
+  field: string
+  op: string
+  value?: any
+  value2?: any
+}
+
+export interface MailAccountPageReqVO extends PageParam {
+  /** 多关键字：邮箱/用户名，逗号分隔 */
+  keyword?: string
+  conditions?: MailAccountQueryCondition[]
+}
+
+export const getMailAccountPage = async (params: MailAccountPageReqVO) => {
   return await request.get({ url: '/system/mail-account/page', params })
 }
 

@@ -30,7 +30,20 @@ export const getSimpleMailTemplateList = async () => {
   return await request.get({ url: '/system/mail-template/simple-list' })
 }
 // 查询邮件模版列表
-export const getMailTemplatePage = async (params: PageParam) => {
+export interface MailTemplateQueryCondition {
+  field: string
+  op: string
+  value?: any
+  value2?: any
+}
+
+export interface MailTemplatePageReqVO extends PageParam {
+  /** 多关键字：模板名称/编码/标题/内容，逗号分隔 */
+  keyword?: string
+  conditions?: MailTemplateQueryCondition[]
+}
+
+export const getMailTemplatePage = async (params: MailTemplatePageReqVO) => {
   return await request.get({ url: '/system/mail-template/page', params })
 }
 

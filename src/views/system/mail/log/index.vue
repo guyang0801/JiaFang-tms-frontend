@@ -1,251 +1,389 @@
-<template>
-  <doc-alert title="邮件配置" url="https://doc.iocoder.cn/mail" />
-
-  <ContentWrap>
-    <!-- 搜索工作栏 -->
-    <el-form
-      class="-mb-15px"
-      :model="queryParams"
-      ref="queryFormRef"
-      :inline="true"
-      label-width="100px"
-    >
-      <el-form-item label="接收邮箱" prop="toMail">
-        <el-input
-          v-model="queryParams.toMail"
-          placeholder="请输入接收邮箱"
-          clearable
-          @keyup.enter="handleQuery"
-          class="!w-240px"
-        />
-      </el-form-item>
-      <el-form-item label="邮箱账号" prop="accountId">
-        <el-select
-          v-model="queryParams.accountId"
-          placeholder="请选择邮箱账号"
-          clearable
-          class="!w-240px"
-        >
-          <el-option
-            v-for="account in accountList"
-            :key="account.id"
-            :value="account.id!"
-            :label="account.mail"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="模板编号" prop="templateId">
-        <el-input
-          v-model="queryParams.templateId"
-          placeholder="请输入模板编号"
-          clearable
-          @keyup.enter="handleQuery"
-          class="!w-240px"
-        />
-      </el-form-item>
-      <el-form-item label="发送状态" prop="sendStatus">
-        <el-select
-          v-model="queryParams.sendStatus"
-          placeholder="请选择发送状态"
-          clearable
-          class="!w-240px"
-        >
-          <el-option
-            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_MAIL_SEND_STATUS)"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="用户编号" prop="userId">
-        <el-input
-          v-model="queryParams.userId"
-          placeholder="请输入用户编号"
-          clearable
-          @keyup.enter="handleQuery"
-          class="!w-240px"
-        />
-      </el-form-item>
-      <el-form-item label="用户类型" prop="userType">
-        <el-select
-          v-model="queryParams.userType"
-          placeholder="请选择用户类型"
-          clearable
-          class="!w-240px"
-        >
-          <el-option
-            v-for="dict in getIntDictOptions(DICT_TYPE.USER_TYPE)"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="发送时间" prop="sendTime">
-        <el-date-picker
-          v-model="queryParams.sendTime"
-          value-format="YYYY-MM-DD HH:mm:ss"
-          type="daterange"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          class="!w-240px"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
-  </ContentWrap>
-
-  <!-- 列表 -->
-  <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="编号" align="center" prop="id" />
-      <el-table-column
-        label="发送时间"
-        align="center"
-        prop="sendTime"
-        width="180"
-        :formatter="dateFormatter"
-      />
-      <el-table-column label="接收用户" align="center" width="150">
-        <template #default="scope">
-          <div v-if="scope.row.userType && scope.row.userId">
-            <dict-tag :type="DICT_TYPE.USER_TYPE" :value="scope.row.userType" />
-            <div>{{ '(' + scope.row.userId + ')' }}</div>
-          </div>
-          <div v-else>-</div>
-        </template>
-      </el-table-column>
-      <el-table-column label="接收信息" align="center" width="300">
-        <template #default="scope">
-          <div class="text-left">
-            <div v-if="scope.row.toMails && scope.row.toMails.length > 0">
-              收件：
-              <span v-for="(mail, index) in scope.row.toMails" :key="mail">
-                {{ mail }}<span v-if="Number(index) < scope.row.toMails.length - 1">、</span>
-              </span>
-            </div>
-            <div v-if="scope.row.ccMails && scope.row.ccMails.length > 0">
-              抄送：
-              <span v-for="(mail, index) in scope.row.ccMails" :key="mail">
-                {{ mail }}<span v-if="Number(index) < scope.row.ccMails.length - 1">、</span>
-              </span>
-            </div>
-            <div v-if="scope.row.bccMails && scope.row.bccMails.length > 0">
-              密送：
-              <span v-for="(mail, index) in scope.row.bccMails" :key="mail">
-                {{ mail }}<span v-if="Number(index) < scope.row.bccMails.length - 1">、</span>
-              </span>
-            </div>
-          </div>
-        </template>
-      </el-table-column>
-      <el-table-column label="邮件标题" align="center" prop="templateTitle" width="200" />
-      <el-table-column label="发送状态" align="center" width="120">
-        <template #default="scope">
-          <dict-tag :type="DICT_TYPE.SYSTEM_MAIL_SEND_STATUS" :value="scope.row.sendStatus" />
-        </template>
-      </el-table-column>
-      <el-table-column label="邮箱账号" align="center" width="200">
-        <template #default="scope">
-          {{ getAccountMail(scope.row.accountId) }}
-        </template>
-      </el-table-column>
-      <el-table-column label="模板编号" align="center" prop="templateId" />
-      <el-table-column label="操作" align="center" fixed="right" class-name="fixed-width">
-        <template #default="scope">
-          <el-button
-            link
-            type="primary"
-            @click="openDetail(scope.row)"
-            v-hasPermi="['system:mail-log:query']"
-          >
-            详情
-          </el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-    <!-- 分页 -->
-    <Pagination
-      :total="total"
-      v-model:page="queryParams.pageNo"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
-  </ContentWrap>
-
-  <!-- 表单弹窗：详情 -->
-  <MailLogDetail ref="detailRef" />
-</template>
 <script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import * as MailAccountApi from '@/api/system/mail/account'
+// 邮件记录 · 就地 Tn 化（只读日志页；原生菜单 /system/mail-log）
+// 口径：产品需求-消息中心 V1.2（DEC-MSG-005）——只读日志：无新增/编辑/删除/导出，
+//       仅关键字 + 高级搜索、刷新、列设置、详情抽屉
+import { computed, onMounted, reactive, ref } from 'vue'
+import { TnButton } from '@/components/TnButton'
+import { TnColumnSetting } from '@/components/TnColumnSetting'
+import { TnPagination } from '@/components/TnPagination'
+import { TnQueryDrawer } from '@/components/TnQueryDrawer'
+import type { TnQueryField } from '@/components/TnQueryDrawer'
+import { OP_DATE, OP_ENUM, OP_TEXT } from '@/components/TnQueryDrawer'
+import { TnSearch } from '@/components/TnSearch'
+import { TnStatusTag } from '@/components/TnStatusTag'
+import { TnTable } from '@/components/TnTable'
+import { TnTableToolbar } from '@/components/TnTableToolbar'
 import * as MailLogApi from '@/api/system/mail/log'
+import { formatDate } from '@/utils/formatTime'
+import { defaultColumns } from './mail-log-columns'
 import MailLogDetail from './MailLogDetail.vue'
 
 defineOptions({ name: 'SystemMailLog' })
 
-const loading = ref(false) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<MailLogApi.MailLogVO[]>([]) // 列表的数据
-const queryFormRef = ref() // 搜索的表单
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  toMail: '',
-  accountId: undefined,
-  templateId: undefined,
-  sendStatus: undefined,
-  userId: undefined,
-  userType: undefined,
-  sendTime: []
-})
-const accountList = ref<MailAccountApi.MailAccountVO[]>([]) // 邮箱账号列表
+const userTypeOptions = [
+  { label: '管理员', value: 2 },
+  { label: '会员', value: 1 }
+]
+const sendStatusOptions = [
+  { label: '初始化', value: 0 },
+  { label: '发送成功', value: 10 },
+  { label: '发送失败', value: 20 },
+  { label: '不发送', value: 30 }
+]
+const userTypeLabelOf = (value: any) => userTypeOptions.find((o) => o.value === Number(value))?.label || '-'
+const sendStatusLabelOf = (value: any) => sendStatusOptions.find((o) => o.value === Number(value))?.label || '-'
+const sendToneOf = (value: any) => (Number(value) === 10 ? 'success' : Number(value) === 20 ? 'danger' : 'info')
+const formatTime = (value?: string | number | null) => (value ? formatDate(value, 'YYYY-MM-DD HH:mm') : '-')
+const toMailsTextOf = (row: any) => (Array.isArray(row.toMails) && row.toMails.length ? row.toMails.join('、') : '-')
 
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await MailLogApi.getMailLogPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
+/* ---------- 列设置 ---------- */
+const lockedColumns = defaultColumns.filter((col: any) => !col.prop)
+const configurable = defaultColumns
+  .filter((col: any) => !!col.prop)
+  .map((col: any) => ({ prop: col.prop, label: col.label, token: col.token }))
+const defaults = defaultColumns.filter((col: any) => !!col.prop && col.visible !== false).map((col: any) => col.prop)
+
+const colState = reactive({
+  visible: false,
+  visibleProps: [...defaults] as string[],
+  order: configurable.map((col: any) => col.prop) as string[],
+  fixed: {} as Record<string, 'left' | 'right' | ''>
+})
+
+const visibleColumns = computed(() => {
+  const left: any[] = []
+  const mid: any[] = []
+  const right: any[] = []
+  for (const prop of colState.order) {
+    if (!colState.visibleProps.includes(prop)) continue
+    const col = defaultColumns.find((c: any) => c.prop === prop)
+    if (!col) continue
+    const side = colState.fixed[prop]
+    const item = side ? { ...col, fixed: side } : { ...col, fixed: false }
+    if (side === 'left') left.push(item)
+    else if (side === 'right') right.push(item)
+    else mid.push(item)
   }
+  return [...lockedColumns, ...left, ...mid, ...right]
+})
+
+const onColumnChange = (payload: { visible: string[]; order: string[]; fixed: Record<string, 'left' | 'right' | ''> }) => {
+  colState.visibleProps = payload.visible
+  colState.order = payload.order
+  colState.fixed = payload.fixed || {}
 }
 
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
+/* ---------- 查询（DEC-MSG-005 只读日志：邮箱账号下拉依赖账号接口，原型态不做该条件） ---------- */
+const advFields = computed<TnQueryField[]>(() => [
+  { key: 'toMails', label: '接收邮箱', token: 'toMails', type: 'input', operators: OP_TEXT, placeholder: '请输入接收邮箱' },
+  { key: 'userId', label: '用户编号', token: 'userId', type: 'input', operators: OP_ENUM, placeholder: '请输入用户编号' },
+  { key: 'userType', label: '用户类型', token: 'userType', type: 'select', options: userTypeOptions, operators: OP_ENUM },
+  { key: 'templateId', label: '模板编号', token: 'templateId', type: 'input', operators: OP_ENUM, placeholder: '请输入模板编号' },
+  { key: 'sendStatus', label: '发送状态', token: 'sendStatus', type: 'select', options: sendStatusOptions, operators: OP_ENUM },
+  { key: 'sendTime', label: '发送时间', token: 'sendTime', type: 'date', operators: OP_DATE, placeholder: '请选择日期' }
+])
+
+const query = reactive({
+  keyword: '',
+  conditions: {} as Record<string, { op: string; value?: any; value2?: any }>,
+  advancedVisible: false,
+  pageNo: 1
+})
+const state = reactive({
+  loading: false,
+  list: [] as any[],
+  total: 0,
+  pageSize: 10
+})
+
+const conditionsOf = (src: Record<string, any>) =>
+  Object.entries(src).map(([field, cond]) => ({ field, op: cond.op, value: cond.value, value2: cond.value2 }))
+
+const advLabelOf = (key: string) => advFields.value.find((f) => f.key === key)?.label || key
+const advValueLabelOf = (key: string, value: any) => {
+  const options =
+    key === 'userType' ? userTypeOptions : key === 'sendStatus' ? sendStatusOptions : undefined
+  if (options) return options.find((o) => o.value === Number(value))?.label ?? String(value)
+  return String(value)
+}
+const activeConditions = computed(() =>
+  Object.entries(query.conditions).map(([key, cond]) => {
+    const opLabel = advFields.value.find((f) => f.key === key)?.operators?.find((o) => o.value === cond.op)?.label || cond.op
+    const valueLabel = cond.value2
+      ? `${advValueLabelOf(key, cond.value)} 至 ${advValueLabelOf(key, cond.value2)}`
+      : advValueLabelOf(key, cond.value)
+    return { key, label: `${advLabelOf(key)}：${opLabel} ${valueLabel}` }
+  })
+)
+
+const resetQuery = () => {
+  query.keyword = ''
+  Object.keys(query.conditions).forEach((k) => delete query.conditions[k])
+  query.pageNo = 1
   getList()
 }
 
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
+const onAdvancedSearch = (values: Record<string, any>) => {
+  Object.keys(query.conditions).forEach((k) => delete query.conditions[k])
+  Object.assign(query.conditions, values)
+  query.advancedVisible = false
+  query.pageNo = 1
+  getList()
 }
 
-/** 详情操作 */
+const removeCondition = (index: number) => {
+  const key = activeConditions.value[index]?.key
+  if (!key) return
+  delete query.conditions[key]
+  query.pageNo = 1
+  getList()
+}
+
+const getList = async () => {
+  state.loading = true
+  try {
+    const data: any = await MailLogApi.getMailLogPage({
+      pageNo: query.pageNo,
+      pageSize: state.pageSize,
+      keyword: query.keyword || undefined,
+      conditions: conditionsOf(query.conditions)
+    })
+    state.list = data.list || []
+    state.total = data.total || 0
+  } finally {
+    state.loading = false
+  }
+}
+
+const handleKeyword = (value: string) => {
+  query.keyword = value
+  query.pageNo = 1
+  getList()
+}
+const onPageChange = (page: number) => {
+  query.pageNo = page
+  getList()
+}
+const onSizeChange = (size: number) => {
+  state.pageSize = size
+  query.pageNo = 1
+  getList()
+}
+
+/* ---------- 详情（只读：详情抽屉） ---------- */
 const detailRef = ref()
-const openDetail = (data: MailLogApi.MailLogVO) => {
-  detailRef.value.open(data.id)
-}
+const openDetail = (row: any) => detailRef.value?.open(row)
 
-/** 获取邮箱账号名称 */
-const getAccountMail = (accountId: number) => {
-  const account = accountList.value.find((account) => account.id === accountId)
-  return account?.mail || ''
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-  // 加载邮箱账号列表
-  accountList.value = await MailAccountApi.getSimpleMailAccountList()
+onMounted(() => {
+  getList()
 })
 </script>
+
+<template>
+  <div class="app-container ml-page" data-recipe="list-drawer">
+    <section class="ml-card ml-card--query" data-gate="mailLogSearch">
+      <TnSearch
+        keyword-hint="支持接收邮箱、邮件标题、模板编码，多个关键字用逗号分隔"
+        :conditions="activeConditions"
+        @search="handleKeyword"
+        @advanced="query.advancedVisible = true"
+        @reset="resetQuery"
+        @remove-condition="removeCondition"
+      />
+    </section>
+
+    <section class="ml-card">
+      <div class="ml-card-head">
+        <div class="ml-card-title">
+          全部邮件记录
+          <span class="ml-card-sub">共 <b>{{ state.total }}</b> 条记录</span>
+        </div>
+        <TnTableToolbar
+          data-covers="mailLogColumns"
+          @refresh="getList"
+          @columns="colState.visible = true"
+        />
+      </div>
+
+      <TnTable
+        :columns="visibleColumns"
+        :data="state.list"
+        :loading="state.loading"
+        row-key="id"
+        sticky-header
+        :ops-width="72"
+        ops-fixed="right"
+      >
+        <template #toMails="{ row }">
+          <span data-token="toMails">{{ toMailsTextOf(row) }}</span>
+        </template>
+        <template #userType="{ row }">
+          <span data-token="userType">{{ userTypeLabelOf(row.userType) }}</span>
+        </template>
+        <template #userId="{ row }">
+          <span data-token="userId">{{ row.userId ?? '-' }}</span>
+        </template>
+        <template #templateTitle="{ row }">
+          <TnButton variant="text" class="ml-title-link" data-gate="mailLogDetail" @click="openDetail(row)">
+            <span data-token="templateTitle">{{ row.templateTitle || '-' }}</span>
+          </TnButton>
+        </template>
+        <template #templateId="{ row }">
+          <span data-token="templateId">{{ row.templateId ?? '-' }}</span>
+        </template>
+        <template #sendStatus="{ row }">
+          <span data-token="sendStatus">
+            <TnStatusTag :tone="sendToneOf(row.sendStatus)" :text="sendStatusLabelOf(row.sendStatus)" />
+          </span>
+        </template>
+        <template #sendTime="{ row }">
+          <span data-token="sendTime">{{ formatTime(row.sendTime) }}</span>
+        </template>
+        <template #createTime="{ row }">
+          <span data-token="createTime">{{ formatTime(row.createTime) }}</span>
+        </template>
+        <template #ops="{ row }">
+          <div class="ops-cell">
+            <TnButton variant="text" data-gate="mailLogDetail" @click="openDetail(row)">详情</TnButton>
+          </div>
+        </template>
+      </TnTable>
+
+      <div class="ml-pager">
+        <TnPagination
+          :total="state.total"
+          :page="query.pageNo"
+          :page-size="state.pageSize"
+          @update:page="onPageChange"
+          @update:pageSize="onSizeChange"
+        />
+      </div>
+    </section>
+
+    <TnQueryDrawer
+      :model-value="query.advancedVisible"
+      title="高级搜索"
+      :size="680"
+      :column-count="1"
+      :fields="advFields"
+      :conditions="{ ...query.conditions }"
+      tip="条件行随列设置可见列自适应，一字段一行；留空的条件不参与查询"
+      data-gate="mailLogAdvanced"
+      data-covers="toMails,userId,userType,templateId,sendStatus,sendTime"
+      @update:model-value="query.advancedVisible = $event"
+      @search="onAdvancedSearch"
+      @reset="resetQuery"
+    />
+
+    <TnColumnSetting
+      :model-value="colState.visible"
+      :columns="configurable"
+      :visible="colState.visibleProps"
+      :default-visible="defaults"
+      :fixed="colState.fixed"
+      @update:model-value="colState.visible = $event"
+      @change="onColumnChange"
+    />
+
+    <MailLogDetail ref="detailRef" />
+  </div>
+</template>
+
+<style scoped lang="scss">
+.ml-page {
+  padding: var(--page-pad);
+  background: var(--tn-050);
+  font-family: var(--tn-font);
+}
+
+.ml-card {
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  border: 1px solid var(--tn-200);
+  border-radius: var(--tn-radius-lg);
+  background: var(--tn-0);
+  box-shadow: var(--shadow);
+}
+
+.ml-card--query {
+  padding: 12px 16px;
+  box-shadow: none;
+}
+
+.ml-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: nowrap;
+}
+
+.ml-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--tn-900);
+  font-size: var(--fs-title);
+  font-weight: 600;
+
+  &::before {
+    content: '';
+    width: 3px;
+    height: 14px;
+    border-radius: 1px;
+    background: var(--tn-grad-brand);
+  }
+}
+
+.ml-card-sub {
+  color: var(--tn-600);
+  font-size: var(--fs-mini);
+  font-weight: 400;
+
+  b {
+    color: var(--tn-primary);
+    font-weight: 600;
+  }
+}
+
+.ml-title-link {
+  max-width: 320px;
+  overflow: hidden;
+  white-space: nowrap;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.ml-pager {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.ops-cell {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  justify-content: center;
+  white-space: nowrap;
+
+  :deep(.el-button + .el-button) {
+    margin-left: 0;
+  }
+}
+
+.ml-card :deep(.el-table .cell) {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+:deep(.el-table__cell.el-table-fixed-column--right) {
+  border-left: 1px solid var(--tn-200);
+  box-shadow: -6px 0 8px -8px var(--tn-400);
+}
+</style>

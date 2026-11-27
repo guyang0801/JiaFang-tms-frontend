@@ -1,0 +1,125 @@
+# 短信模板 · 菜单契约（唯一真相源）· 系统管理 / 消息中心-短信配置（DEC-MSG-005）
+# 来源：MD文档/01-系统管理/11-消息中心/产品需求/产品需求-消息中心.md V1.2（DEC-MSG-005）
+# 页面：原生菜单 /system/sms-template；组件 src/views/system/sms/template/index.vue（就地 Tn 化）
+# 模板编码 code 为业务模块发送调用键（SmsSendApi），全局唯一、编辑只读；占位符参数保存时自动解析
+# 短信渠道下拉走 /system/sms-channel/simple-list（原型态 mock 自给，不依赖短信渠道页）
+# 注意：prototype_approval 由需求方确认 S3 原型后登记，AI 不代填。
+# 需求方 2026-11-27「原型冻结」确认消息中心 S3 原型后登记
+prototype_approval:
+  status: approved
+  approved_by: 需求方
+  approved_at: 2026-11-27T17:51:56
+  tag: prototype-approved-20261127-1751
+  note: 用户原话「原型冻结」；消息中心全子树 10 页 Tn 化（DEC-MSG-004/005），三道门禁全 PASS
+menu: sms-template
+paradigm: tn
+fields:
+  - name: id
+    label: 模板编号
+    type: number
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: false
+  - name: name
+    label: 模板名称
+    type: text
+    doField: name
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: code
+    label: 模板编码
+    type: text
+    doField: code
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    lock_on_edit: true
+    token: true
+  - name: channelId
+    label: 短信渠道
+    type: select
+    doField: channelId
+    required: true
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: content
+    label: 模板内容
+    type: text
+    doField: content
+    required: true
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: params
+    label: 参数
+    type: text
+    doField: params
+    required: false
+    in_list: false
+    in_form: true
+    in_search: false
+    token: true
+  - name: type
+    label: 短信类型
+    type: select
+    doField: type
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: apiTemplateId
+    label: 渠道模板编号
+    type: text
+    doField: apiTemplateId
+    required: true
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: status
+    label: 状态
+    type: select
+    doField: status
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: remark
+    label: 备注
+    type: text
+    doField: remark
+    required: false
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: createTime
+    label: 创建时间
+    type: date
+    doField: createTime
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+signature:
+  tokens: [name, code, channelId, content, params, type, apiTemplateId, status, remark, createTime]
+  gates: [smsTplSearch, smsTplAdvanced, smsTplColumns, smsTplCreate, smsTplUpdate, smsTplDelete, smsTplSend]
+  allow_dynamic_component: false
+apis:
+  templatePage: /system/sms-template/page
+  templateCreate: /system/sms-template/create
+  templateUpdate: /system/sms-template/update
+  templateDelete: /system/sms-template/delete
+  sendSms: /system/sms-template/send-sms

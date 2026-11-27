@@ -1,0 +1,114 @@
+# 邮箱账号 · 菜单契约（唯一真相源）· 产品需求-消息中心 V1.2（DEC-MSG-005 邮箱管理）
+# 来源：产品需求-消息中心 V1.2（DEC-MSG-005 全量纳入）；字段基线 = 原生 MailAccountVO（src/api/system/mail/account）
+# 页面：原生菜单 /system/mail-account；组件 src/views/system/mail/account/index.vue（就地 Tn 化，S3 原型）
+# 口径：纯 CRUD（新增/编辑/删除，无测试发送）；密码为敏感凭据仅表单维护，列表不回显明文；
+#       SSL/STARTTLS 为布尔开关；原生 timeout（SMTP 读取超时）为进阶参数，原型态不进契约
+# 注意：prototype_approval 由需求方确认 S3 原型后登记，AI 不代填。
+# 需求方 2026-11-27「原型冻结」确认消息中心 S3 原型后登记
+prototype_approval:
+  status: approved
+  approved_by: 需求方
+  approved_at: 2026-11-27T17:51:56
+  tag: prototype-approved-20261127-1751
+  note: 用户原话「原型冻结」；消息中心全子树 10 页 Tn 化（DEC-MSG-004/005），三道门禁全 PASS
+menu: mail-account
+paradigm: tn
+fields:
+  - name: id
+    label: 编号
+    type: number
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: false
+  - name: mail
+    label: 邮箱
+    type: text
+    doField: mail
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: username
+    label: 用户名
+    type: text
+    doField: username
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: password
+    label: 密码
+    type: text
+    doField: password
+    required: true
+    in_list: false
+    in_form: true
+    in_search: false
+    token: true
+  - name: host
+    label: SMTP 服务器域名
+    type: text
+    doField: host
+    required: true
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: port
+    label: SMTP 服务器端口
+    type: number
+    doField: port
+    required: true
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: sslEnable
+    label: 是否开启 SSL
+    type: select
+    doField: sslEnable
+    required: true
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: starttlsEnable
+    label: 是否开启 STARTTLS
+    type: select
+    doField: starttlsEnable
+    required: true
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: remark
+    label: 备注
+    type: text
+    doField: remark
+    required: false
+    in_list: false
+    in_form: true
+    in_search: false
+    token: true
+  - name: createTime
+    label: 创建时间
+    type: date
+    doField: createTime
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+signature:
+  tokens: [mail, username, password, host, port, sslEnable, starttlsEnable, remark, createTime]
+  gates: [mailAcSearch, mailAcAdvanced, mailAcColumns, mailAcCreate, mailAcUpdate, mailAcDelete]
+  allow_dynamic_component: false
+apis:
+  mailAccountPage: /system/mail-account/page
+  mailAccountCreate: /system/mail-account/create
+  mailAccountUpdate: /system/mail-account/update
+  mailAccountDelete: /system/mail-account/delete

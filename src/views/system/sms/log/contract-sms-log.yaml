@@ -1,0 +1,155 @@
+# 短信日志 · 菜单契约（唯一真相源）· 产品需求-消息中心 V1.2（DEC-MSG-005 只读日志）
+# 来源：产品需求-消息中心 V1.2 §短信日志（DEC-MSG-005）；字段基线 = 原生 SmsLogVO（src/api/system/sms/smsLog）
+# 页面：原生菜单 /system/sms-log；组件 src/views/system/sms/log/index.vue（就地 Tn 化，S3 原型）
+# 口径：只读日志——无新增/编辑/删除/导出，仅关键字 + 高级搜索、列设置、详情抽屉
+# 注意：渠道下拉（channelId）依赖渠道管理接口，原型态以渠道编码 channelCode 文本检索替代
+# 需求方 2026-11-27「原型冻结」确认消息中心 S3 原型后登记
+prototype_approval:
+  status: approved
+  approved_by: 需求方
+  approved_at: 2026-11-27T17:51:56
+  tag: prototype-approved-20261127-1751
+  note: 用户原话「原型冻结」；消息中心全子树 10 页 Tn 化（DEC-MSG-004/005），三道门禁全 PASS
+menu: sms-log
+paradigm: tn
+fields:
+  - name: id
+    label: 编号
+    type: number
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: false
+  - name: mobile
+    label: 手机号
+    type: text
+    doField: mobile
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: userId
+    label: 用户编号
+    type: number
+    doField: userId
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: userType
+    label: 用户类型
+    type: select
+    doField: userType
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: channelCode
+    label: 短信渠道
+    type: text
+    doField: channelCode
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: templateId
+    label: 模板编号
+    type: number
+    doField: templateId
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: templateCode
+    label: 模板编码
+    type: text
+    doField: templateCode
+    required: false
+    in_list: false
+    in_form: false
+    in_search: true
+    token: true
+  - name: templateType
+    label: 短信类型
+    type: select
+    doField: templateType
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+  - name: templateContent
+    label: 短信内容
+    type: text
+    doField: templateContent
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+  - name: templateParams
+    label: 短信参数
+    type: text
+    doField: templateParams
+    required: false
+    in_list: false
+    in_form: false
+    in_search: false
+    token: true
+  - name: sendStatus
+    label: 发送状态
+    type: select
+    doField: sendStatus
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: sendTime
+    label: 发送时间
+    type: date
+    doField: sendTime
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: receiveStatus
+    label: 接收状态
+    type: select
+    doField: receiveStatus
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: receiveTime
+    label: 接收时间
+    type: date
+    doField: receiveTime
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: createTime
+    label: 创建时间
+    type: date
+    doField: createTime
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+signature:
+  tokens: [mobile, userId, userType, templateContent, sendStatus, sendTime, receiveStatus, receiveTime, channelCode, templateId, templateType, createTime, templateCode, templateParams]
+  gates: [smsLogSearch, smsLogAdvanced, smsLogColumns, smsLogDetail]
+  allow_dynamic_component: false
+apis:
+  smsLogPage: /system/sms-log/page

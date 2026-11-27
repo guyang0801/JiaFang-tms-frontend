@@ -1,0 +1,124 @@
+# 模板管理 · 菜单契约（唯一真相源）· MOD-009 / 菜单 11-消息中心（DEC-MSG-004 B 路线）
+# 来源：MD文档/01-系统管理/11-消息中心/产品需求/产品需求-消息中心.md V1.1（§13.2）
+# 页面：原生菜单 333 /system/notify-template；组件 src/views/system/notify/template/index.vue
+# 模板编码 code 为业务模块发送调用键（NotifySendApi），全局唯一、创建后不可改
+# 注意：prototype_approval 由需求方确认 S3 原型后登记，AI 不代填。
+# 需求方 2026-11-27「原型冻结」确认消息中心 S3 原型后登记
+prototype_approval:
+  status: approved
+  approved_by: 需求方
+  approved_at: 2026-11-27T17:51:56
+  tag: prototype-approved-20261127-1751
+  note: 用户原话「原型冻结」；消息中心全子树 10 页 Tn 化（DEC-MSG-004/005），三道门禁全 PASS
+menu: notify-template
+paradigm: tn
+fields:
+  - name: id
+    label: 模板编号
+    type: number
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: false
+  - name: name
+    label: 模板名称
+    type: text
+    doField: name
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: code
+    label: 模板编码
+    type: text
+    doField: code
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    lock_on_edit: true
+    token: true
+  - name: nickname
+    label: 发送人名称
+    type: text
+    doField: nickname
+    required: true
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: content
+    label: 模板内容
+    type: text
+    doField: content
+    required: true
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: params
+    label: 参数
+    type: text
+    doField: params
+    required: false
+    in_list: false
+    in_form: true
+    in_search: false
+    token: true
+  - name: type
+    label: 模板类型
+    type: select
+    doField: type
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: status
+    label: 状态
+    type: select
+    doField: status
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: remark
+    label: 备注
+    type: text
+    doField: remark
+    required: false
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: creatorName
+    label: 操作人
+    type: text
+    doField: creatorName
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+  - name: createTime
+    label: 创建时间
+    type: date
+    doField: createTime
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+signature:
+  tokens: [name, code, nickname, content, params, type, status, remark, creatorName, createTime]
+  gates: [tplSearch, tplAdvanced, tplColumns, tplCreate, tplUpdate, tplToggle, tplDelete, tplSend]
+  allow_dynamic_component: false
+apis:
+  templatePage: /system/notify-template/page
+  templateCreate: /system/notify-template/create
+  templateUpdate: /system/notify-template/update
+  templateDelete: /system/notify-template/delete
+  sendNotify: /system/notify-template/send-notify

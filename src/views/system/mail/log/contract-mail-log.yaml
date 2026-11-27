@@ -1,0 +1,155 @@
+# 邮件记录 · 菜单契约（唯一真相源）· 产品需求-消息中心 V1.2（DEC-MSG-005 只读日志）
+# 来源：产品需求-消息中心 V1.2 §邮件记录（DEC-MSG-005）；字段基线 = 原生 MailLogVO（src/api/system/mail/log）
+# 页面：原生菜单 /system/mail-log；组件 src/views/system/mail/log/index.vue（就地 Tn 化，S3 原型）
+# 口径：只读日志——无新增/编辑/删除/导出，仅关键字 + 高级搜索、列设置、详情抽屉
+# 注意：邮箱账号下拉（accountId）依赖邮箱账号接口，详情态以 accountId + fromMail 原值展示
+# 需求方 2026-11-27「原型冻结」确认消息中心 S3 原型后登记
+prototype_approval:
+  status: approved
+  approved_by: 需求方
+  approved_at: 2026-11-27T17:51:56
+  tag: prototype-approved-20261127-1751
+  note: 用户原话「原型冻结」；消息中心全子树 10 页 Tn 化（DEC-MSG-004/005），三道门禁全 PASS
+menu: mail-log
+paradigm: tn
+fields:
+  - name: id
+    label: 编号
+    type: number
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: false
+  - name: userId
+    label: 用户编号
+    type: number
+    doField: userId
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: userType
+    label: 用户类型
+    type: select
+    doField: userType
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: toMails
+    label: 接收邮箱
+    type: text
+    doField: toMails
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: accountId
+    label: 邮箱账号
+    type: number
+    doField: accountId
+    required: false
+    in_list: false
+    in_form: false
+    in_search: false
+    token: true
+  - name: fromMail
+    label: 发件邮箱
+    type: text
+    doField: fromMail
+    required: false
+    in_list: false
+    in_form: false
+    in_search: false
+    token: true
+  - name: templateId
+    label: 模板编号
+    type: number
+    doField: templateId
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: templateCode
+    label: 模板编码
+    type: text
+    doField: templateCode
+    required: false
+    in_list: false
+    in_form: false
+    in_search: false
+    token: true
+  - name: templateNickname
+    label: 模版发送人名称
+    type: text
+    doField: templateNickname
+    required: false
+    in_list: false
+    in_form: false
+    in_search: false
+    token: true
+  - name: templateTitle
+    label: 邮件标题
+    type: text
+    doField: templateTitle
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+  - name: templateContent
+    label: 邮件内容
+    type: text
+    doField: templateContent
+    required: false
+    in_list: false
+    in_form: false
+    in_search: false
+    token: true
+  - name: templateParams
+    label: 邮件参数
+    type: text
+    doField: templateParams
+    required: false
+    in_list: false
+    in_form: false
+    in_search: false
+    token: true
+  - name: sendStatus
+    label: 发送状态
+    type: select
+    doField: sendStatus
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: sendTime
+    label: 发送时间
+    type: date
+    doField: sendTime
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: createTime
+    label: 创建时间
+    type: date
+    doField: createTime
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+signature:
+  tokens: [toMails, userId, userType, templateTitle, templateId, sendStatus, sendTime, createTime, accountId, fromMail, templateCode, templateNickname, templateContent, templateParams]
+  gates: [mailLogSearch, mailLogAdvanced, mailLogColumns, mailLogDetail]
+  allow_dynamic_component: false
+apis:
+  mailLogPage: /system/mail-log/page

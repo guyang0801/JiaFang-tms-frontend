@@ -32,7 +32,20 @@ export const getSimpleSmsTemplateList = () => {
   return request.get({ url: '/system/sms-template/simple-list' })
 }
 // 查询短信模板列表
-export const getSmsTemplatePage = (params: PageParam) => {
+export interface SmsTemplateQueryCondition {
+  field: string
+  op: string
+  value?: any
+  value2?: any
+}
+
+export interface SmsTemplatePageReqVO extends PageParam {
+  /** 多关键字：模板名称/编码/内容，逗号分隔 */
+  keyword?: string
+  conditions?: SmsTemplateQueryCondition[]
+}
+
+export const getSmsTemplatePage = (params: SmsTemplatePageReqVO) => {
   return request.get({ url: '/system/sms-template/page', params })
 }
 

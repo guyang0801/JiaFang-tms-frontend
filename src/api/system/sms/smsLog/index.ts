@@ -27,7 +27,20 @@ export interface SmsLogVO {
 }
 
 // 查询短信日志列表
-export const getSmsLogPage = (params: PageParam) => {
+export interface SmsLogQueryCondition {
+  field: string
+  op: string
+  value?: any
+  value2?: any
+}
+
+export interface SmsLogPageReqVO extends PageParam {
+  /** 多关键字：手机号/模板名称/模板内容，逗号分隔 */
+  keyword?: string
+  conditions?: SmsLogQueryCondition[]
+}
+
+export const getSmsLogPage = (params: SmsLogPageReqVO) => {
   return request.get({ url: '/system/sms-log/page', params })
 }
 

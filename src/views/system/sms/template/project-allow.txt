@@ -1,0 +1,12 @@
+# 短信模板原型：公共工具/API 白名单（逐项登记，禁通配业务目录）
+# 组件 @/components/Tn* 走四件套登记，不在此处登记
+
+@/api/system/sms/smsTemplate
+# 短信渠道下拉数据源（simple-list，原型态 mock 自给）
+@/api/system/sms/smsChannel
+# 公共能力方法层（capabilities.yaml provider 登记）
+@/hooks/web/useConfirm
+@/hooks/web/useDirtyCheck
+@/utils/formatTime
+# 公共常量封装（capability common-status-options，registry/commonStatus.yaml）
+@/constants/commonStatus

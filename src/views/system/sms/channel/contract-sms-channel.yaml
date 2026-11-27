@@ -1,0 +1,105 @@
+# 短信渠道 · 菜单契约（唯一真相源）· 产品需求-消息中心 V1.2（DEC-MSG-005 短信管理）
+# 来源：产品需求-消息中心 V1.2（DEC-MSG-005 全量纳入）；字段基线 = 原生 SmsChannelVO（src/api/system/sms/smsChannel）
+# 页面：原生菜单 /system/sms-channel；组件 src/views/system/sms/channel/index.vue（就地 Tn 化，S3 原型）
+# 口径：纯 CRUD（新增/编辑/删除，无测试发送/启停按钮）；渠道编码取值 = system_sms_channel_code 字典
+#       （阿里云/腾讯云/华为云/容联云/网易云/其他）；API 账号/密钥为渠道凭据仅表单维护
+# 注意：prototype_approval 由需求方确认 S3 原型后登记，AI 不代填。
+# 需求方 2026-11-27「原型冻结」确认消息中心 S3 原型后登记
+prototype_approval:
+  status: approved
+  approved_by: 需求方
+  approved_at: 2026-11-27T17:51:56
+  tag: prototype-approved-20261127-1751
+  note: 用户原话「原型冻结」；消息中心全子树 10 页 Tn 化（DEC-MSG-004/005），三道门禁全 PASS
+menu: sms-channel
+paradigm: tn
+fields:
+  - name: id
+    label: 编号
+    type: number
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: false
+  - name: signature
+    label: 短信签名
+    type: text
+    doField: signature
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: code
+    label: 渠道编码
+    type: select
+    doField: code
+    required: true
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: status
+    label: 启用状态
+    type: select
+    doField: status
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: apiKey
+    label: 短信 API 的账号
+    type: text
+    doField: apiKey
+    required: true
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: apiSecret
+    label: 短信 API 的密钥
+    type: text
+    doField: apiSecret
+    required: true
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: callbackUrl
+    label: 短信发送回调 URL
+    type: text
+    doField: callbackUrl
+    required: false
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: remark
+    label: 备注
+    type: text
+    doField: remark
+    required: false
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: createTime
+    label: 创建时间
+    type: date
+    doField: createTime
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+signature:
+  tokens: [signature, code, status, apiKey, apiSecret, callbackUrl, remark, createTime]
+  gates: [smsChSearch, smsChAdvanced, smsChColumns, smsChCreate, smsChUpdate, smsChDelete]
+  allow_dynamic_component: false
+apis:
+  smsChannelPage: /system/sms-channel/page
+  smsChannelCreate: /system/sms-channel/create
+  smsChannelUpdate: /system/sms-channel/update
+  smsChannelDelete: /system/sms-channel/delete

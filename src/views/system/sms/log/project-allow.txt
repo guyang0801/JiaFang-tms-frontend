@@ -1,0 +1,5 @@
+# 短信日志原型：公共工具/API 白名单（逐项登记，禁通配业务目录）
+# 组件 @/components/Tn* 走四件套登记，不在此处登记
+
+@/api/system/sms/smsLog
+@/utils/formatTime

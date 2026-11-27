@@ -1,0 +1,116 @@
+# 邮件模版 · 菜单契约（唯一真相源）· 系统管理 / 消息中心-邮件配置（DEC-MSG-005）
+# 来源：MD文档/01-系统管理/11-消息中心/产品需求/产品需求-消息中心.md V1.2（DEC-MSG-005）
+# 页面：原生菜单 /system/mail-template；组件 src/views/system/mail/template/index.vue（就地 Tn 化）
+# 模板编码 code 为业务模块发送调用键（MailSendApi），全局唯一、编辑只读；占位符参数保存时自动解析
+# 邮箱账号下拉走 /system/mail-account/simple-list（原型态 mock 自给，不依赖邮箱账号页）
+# 注意：prototype_approval 由需求方确认 S3 原型后登记，AI 不代填。
+# 需求方 2026-11-27「原型冻结」确认消息中心 S3 原型后登记
+prototype_approval:
+  status: approved
+  approved_by: 需求方
+  approved_at: 2026-11-27T17:51:56
+  tag: prototype-approved-20261127-1751
+  note: 用户原话「原型冻结」；消息中心全子树 10 页 Tn 化（DEC-MSG-004/005），三道门禁全 PASS
+menu: mail-template
+paradigm: tn
+fields:
+  - name: id
+    label: 模板编号
+    type: number
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: false
+  - name: name
+    label: 模板名称
+    type: text
+    doField: name
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: code
+    label: 模板编码
+    type: text
+    doField: code
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    lock_on_edit: true
+    token: true
+  - name: accountId
+    label: 邮箱账号
+    type: select
+    doField: accountId
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: nickname
+    label: 发件人名称
+    type: text
+    doField: nickname
+    required: false
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: title
+    label: 邮件标题
+    type: text
+    doField: title
+    required: true
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: content
+    label: 模板内容
+    type: text
+    doField: content
+    required: true
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: params
+    label: 参数
+    type: text
+    doField: params
+    required: false
+    in_list: false
+    in_form: true
+    in_search: false
+    token: true
+  - name: status
+    label: 状态
+    type: select
+    doField: status
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: createTime
+    label: 创建时间
+    type: date
+    doField: createTime
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+signature:
+  tokens: [name, code, accountId, nickname, title, content, params, status, createTime]
+  gates: [mailTplSearch, mailTplAdvanced, mailTplColumns, mailTplCreate, mailTplUpdate, mailTplDelete, mailTplSend]
+  allow_dynamic_component: false
+apis:
+  templatePage: /system/mail-template/page
+  templateCreate: /system/mail-template/create
+  templateUpdate: /system/mail-template/update
+  templateDelete: /system/mail-template/delete
+  sendMail: /system/mail-template/send-mail

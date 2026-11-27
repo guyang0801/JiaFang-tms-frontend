@@ -1,120 +1,314 @@
-<template>
-  <Dialog v-model="dialogVisible" title="测试">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="140px"
-    >
-      <el-form-item label="模板内容" prop="content">
-        <el-input
-          v-model="formData.content"
-          placeholder="请输入模板内容"
-          readonly
-          type="textarea"
-        />
-      </el-form-item>
-      <el-form-item label="手机号" prop="mobile">
-        <el-input v-model="formData.mobile" placeholder="请输入手机号" />
-      </el-form-item>
-      <el-form-item
-        v-for="param in formData.params"
-        :key="param"
-        :label="'参数 {' + param + '}'"
-        :prop="'templateParams.' + param"
-      >
-        <el-input
-          v-model="formData.templateParams[param]"
-          :placeholder="'请输入 ' + param + ' 参数'"
-        />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
 <script lang="ts" setup>
+// 短信模板测试发送抽屉（产品需求-消息中心 V1.2 DEC-MSG-005）：行内带入模板、填手机号、按模板占位符动态渲染参数，提交发真实短信
+// 手机号与动态参数为发送接口入参（SendSmsReqVO），非契约 DO 字段，按黄金模式对非契约字段手工接线（不走 v-model）
+import { computed, reactive, ref } from 'vue'
+import { TnButton } from '@/components/TnButton'
+import { TnDialog } from '@/components/TnDialog'
+import { TnDrawer } from '@/components/TnDrawer'
+import { TnForm } from '@/components/TnForm'
+import { TnFormSection } from '@/components/TnFormSection'
+import { TnInput } from '@/components/TnInput'
 import * as SmsTemplateApi from '@/api/system/sms/smsTemplate'
+import { useDirtyCheck } from '@/hooks/web/useDirtyCheck'
 
 defineOptions({ name: 'SystemSmsTemplateSendForm' })
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
+const emit = defineEmits(['success'])
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+const visible = ref(false)
+const submitting = ref(false)
 
-// 发送短信表单相关
-const formData = ref({
-  content: '',
-  params: {},
+const template = ref<any>({})
+
+const defaultForm = () => ({
   mobile: '',
-  templateCode: '',
-  templateParams: new Map()
+  templateParams: {} as Record<string, string>
 })
+
+const form = reactive<any>(defaultForm())
+const dirty = useDirtyCheck(() => form)
+
+const dialogTitle = computed(() => `测试发送 · ${template.value.name || ''}`)
+
+// 占位符清单：从模板内容自动解析
+const parsedParams = computed<string[]>(() =>
+  [...String(template.value.content || '').matchAll(/\{(\w+)\}/g)].map((m) => m[1])
+)
+
 const formRules = reactive({
-  mobile: [{ required: true, message: '手机不能为空', trigger: 'blur' }],
-  templateCode: [{ required: true, message: '模版编码不能为空', trigger: 'blur' }],
-  templateParams: {}
+  mobile: [{ required: true, message: '请输入手机号', trigger: 'blur' }]
 })
-const formRef = ref() // 表单 Ref
 
-const open = async (id: number) => {
-  dialogVisible.value = true
-  resetForm()
-  // 设置数据
-  formLoading.value = true
-  try {
-    const data = await SmsTemplateApi.getSmsTemplate(id)
-    // 设置动态表单
-    formData.value.content = data.content
-    formData.value.params = data.params
-    formData.value.templateCode = data.code
-    formData.value.templateParams = data.params.reduce((obj, item) => {
-      obj[item] = '' // 给每个动态属性赋值，避免无法读取
-      return obj
-    }, {})
-    formRules.templateParams = data.params.reduce((obj, item) => {
-      obj[item] = { required: true, message: '参数 ' + item + ' 不能为空', trigger: 'blur' }
-      return obj
-    }, {})
-  } finally {
-    formLoading.value = false
-  }
+const formFields = [
+  { key: 'mobile', label: '手机号', help: '测试发送的目标手机号，提交后发出真实短信' }
+] as any[]
+
+const formRef = ref()
+
+const open = (row: any) => {
+  template.value = { ...row }
+  Object.assign(form, defaultForm())
+  form.templateParams = parsedParams.value.reduce(
+    (obj, item) => ({ ...obj, [item]: '' }),
+    {} as Record<string, string>
+  )
+  dirty.snapshot()
+  visible.value = true
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+defineExpose({ open })
 
-/** 提交表单 */
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as SmsTemplateApi.SendSmsReqVO
-    const logId = await SmsTemplateApi.sendSms(data)
-    if (logId) {
-      message.success('提交发送成功！发送结果，见发送日志编号：' + logId)
-    }
-    dialogVisible.value = false
-  } finally {
-    formLoading.value = false
-  }
+/* ---------- 脏检查二次确认 ---------- */
+const confirmVisible = ref(false)
+let resolveLeave: ((ok: boolean) => void) | null = null
+
+const requestClose = async (done?: () => void) => {
+  const ok = await dirty.guard(
+    () =>
+      new Promise<boolean>((resolve) => {
+        resolveLeave = resolve
+        confirmVisible.value = true
+      })
+  )
+  if (!ok) return
+  done?.()
+  if (!done) visible.value = false
+  dirty.clear()
 }
 
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    content: '',
-    params: {},
-    mobile: '',
-    templateCode: '',
-    templateParams: new Map()
+const confirmLeave = () => {
+  confirmVisible.value = false
+  resolveLeave?.(true)
+  resolveLeave = null
+}
+
+const cancelLeave = () => {
+  confirmVisible.value = false
+  resolveLeave?.(false)
+  resolveLeave = null
+}
+
+/* ---------- 提交：原生 send-sms ---------- */
+const submit = async () => {
+  const ok = await formRef.value?.validate().catch(() => false)
+  if (!ok) return
+  const missing = parsedParams.value.filter(
+    (k) => form.templateParams[k] === undefined || form.templateParams[k] === ''
+  )
+  if (missing.length) {
+    message.warning(`缺少必传参数：${missing.join('、')}`)
+    return
   }
-  formRef.value?.resetFields()
+  submitting.value = true
+  try {
+    const logId = await SmsTemplateApi.sendSms({
+      mobile: form.mobile,
+      templateCode: template.value.code,
+      templateParams: { ...form.templateParams }
+    } as any)
+    message.success('提交发送成功！发送结果，见发送日志编号：' + logId)
+    dirty.snapshot()
+    visible.value = false
+    emit('success')
+  } catch {
+    // 请求层已统一提示，页面不重复弹
+  } finally {
+    submitting.value = false
+  }
 }
 </script>
+
+<template>
+  <TnDrawer
+    :model-value="visible"
+    :title="dialogTitle"
+    size="640px"
+    :before-close="requestClose"
+    @update:modelValue="visible = $event"
+  >
+    <div class="form-body">
+      <div class="form-intro">
+        <span class="form-intro-mark">i</span>
+        <p>测试发送会按模板当前内容与所填参数，向指定手机号发出一条真实短信；发送结果可在短信日志中按日志编号查看。</p>
+      </div>
+
+      <TnFormSection title="发送对象" description="指定接收手机号" index="01">
+        <TnForm
+          ref="formRef"
+          :model="form"
+          :rules="formRules"
+          :fields="formFields"
+          :column-count="1"
+          label-position="top"
+        >
+          <template #mobile>
+            <div class="form-field">
+              <TnInput
+                :model-value="form.mobile"
+                :maxlength="20"
+                placeholder="请输入手机号"
+                @update:model-value="form.mobile = $event"
+              />
+            </div>
+          </template>
+        </TnForm>
+      </TnFormSection>
+
+      <TnFormSection title="模板参数" description="按模板占位符动态渲染，发送前校验必传" index="02">
+        <div class="form-field">
+          <template v-if="parsedParams.length">
+            <div v-for="p in parsedParams" :key="p" class="param-row">
+              <span class="param-key">{{ '{' + p + '}' }}</span>
+              <div class="param-input">
+                <TnInput
+                  :model-value="form.templateParams[p]"
+                  :placeholder="'请输入 ' + p + ' 参数'"
+                  @update:model-value="form.templateParams[p] = $event"
+                />
+              </div>
+            </div>
+            <div class="param-hint">
+              必传参数：<span v-for="p in parsedParams" :key="p" class="param-item">{{ p }}</span>
+            </div>
+          </template>
+          <p v-else class="param-hint">该模板暂无 {xxx} 占位符，无需传参数，可直接发送。</p>
+        </div>
+      </TnFormSection>
+    </div>
+
+    <template #footer>
+      <div class="drawer-foot">
+        <span class="foot-tip">带 <i>*</i> 为必填项</span>
+        <div class="foot-actions">
+          <TnButton @click="requestClose()">取 消</TnButton>
+          <TnButton variant="primary" :loading="submitting" @click="submit">
+            {{ submitting ? '发送中…' : '发 送' }}
+          </TnButton>
+        </div>
+      </div>
+    </template>
+  </TnDrawer>
+
+  <TnDialog
+    :model-value="confirmVisible"
+    title="放弃未保存的修改？"
+    width="420px"
+    @update:modelValue="confirmVisible = $event"
+  >
+    <p class="confirm-text">当前表单有未保存的内容，关闭后本次修改将丢失。</p>
+    <template #footer>
+      <TnButton @click="cancelLeave">继续编辑</TnButton>
+      <TnButton variant="danger" @click="confirmLeave">放弃修改</TnButton>
+    </template>
+  </TnDialog>
+</template>
+
+<style scoped lang="scss">
+.form-body {
+  padding-bottom: 4px;
+}
+
+.form-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 9px 12px;
+  border: 1px solid var(--pill-info-bd);
+  border-radius: var(--tn-radius-md);
+  background: var(--pill-info-bg);
+  color: var(--tn-600);
+  font-size: var(--fs-aux);
+  line-height: 1.7;
+
+  p {
+    margin: 0;
+  }
+}
+
+.form-intro-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--tn-primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  flex: none;
+}
+
+.form-field {
+  width: 100%;
+}
+
+.param-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.param-key {
+  width: 140px;
+  flex: none;
+  color: var(--tn-700);
+  font-family: var(--tn-font-mono, monospace);
+  font-size: var(--fs-mini);
+}
+
+.param-input {
+  flex: 1;
+}
+
+.param-hint {
+  margin-top: 6px;
+  color: var(--tn-600);
+  font-size: var(--fs-mini);
+}
+
+.param-item {
+  display: inline-block;
+  padding: 1px 8px;
+  margin-right: 6px;
+  border: 1px solid var(--tn-200);
+  border-radius: 999px;
+  background: var(--tn-050);
+  color: var(--tn-700);
+  font-family: var(--tn-font-mono, monospace);
+  font-size: var(--fs-mini);
+}
+
+.drawer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.foot-tip {
+  color: var(--tn-600);
+  font-size: var(--fs-aux);
+
+  i {
+    color: var(--tn-danger);
+    font-style: normal;
+  }
+}
+
+.foot-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.confirm-text {
+  margin: 0;
+  color: var(--tn-600);
+  font-size: var(--fs-aux);
+  line-height: 1.8;
+}
+</style>

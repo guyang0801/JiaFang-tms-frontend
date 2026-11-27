@@ -23,7 +23,20 @@ export interface MailLogVO {
 }
 
 // 查询邮件日志列表
-export const getMailLogPage = async (params: PageParam) => {
+export interface MailLogQueryCondition {
+  field: string
+  op: string
+  value?: any
+  value2?: any
+}
+
+export interface MailLogPageReqVO extends PageParam {
+  /** 多关键字：收件邮箱/模板标题，逗号分隔 */
+  keyword?: string
+  conditions?: MailLogQueryCondition[]
+}
+
+export const getMailLogPage = async (params: MailLogPageReqVO) => {
   return await request.get({ url: '/system/mail-log/page', params })
 }
 

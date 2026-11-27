@@ -1,105 +1,76 @@
-<template>
-  <Dialog v-model="dialogVisible" title="选择推送方式" width="560">
-    <div class="mb-12px text-13px text-[var(--el-text-color-secondary)]">
-      推送方式只影响本次通知的接收通道，客户端需要已建立对应协议的连接。
-    </div>
-    <el-radio-group v-model="pushMode" class="w-full !block">
-      <el-card
-        v-for="item in PUSH_MODES"
-        :key="item.value"
-        shadow="never"
-        class="mb-12px cursor-pointer"
-        :class="{ '!border-[var(--el-color-primary)]': pushMode === item.value }"
-        @click="pushMode = item.value"
-      >
-        <div class="flex items-start justify-between gap-12px">
-          <el-radio :value="item.value" class="!h-auto !items-start">
-            <div class="font-medium">{{ item.label }}</div>
-            <div class="mt-4px whitespace-normal text-12px text-[var(--el-text-color-secondary)]">
-              {{ item.description }}
-            </div>
-          </el-radio>
-          <el-link
-            type="primary"
-            :href="item.docUrl"
-            target="_blank"
-            class="shrink-0 !text-12px"
-            @click.stop
-          >
-            {{ item.docText }}
-          </el-link>
-        </div>
-      </el-card>
-    </el-radio-group>
-    <template #footer>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-      <el-button type="primary" :loading="formLoading" @click="submitForm">确认推送</el-button>
-    </template>
-  </Dialog>
-</template>
 <script lang="ts" setup>
+// 推送公告弹窗 · 就地 Tn 化（保持原文件名；口径：产品需求-消息中心 V1.2 DEC-MSG-005）
+// 推送 = 把公告内容发站内信给用户；本弹窗即推送执行前的二次确认（原生 SSE/WebSocket 通道选择不在原型口径内）
+import { ref } from 'vue'
+import { TnButton } from '@/components/TnButton'
+import { TnDialog } from '@/components/TnDialog'
 import * as NoticeApi from '@/api/system/notice'
-import * as SseApi from '@/api/infra/sse'
 
 defineOptions({ name: 'SystemNoticePushForm' })
 
-type PushMode = 'WEBSOCKET' | 'SSE'
+const message = useMessage()
+const emit = defineEmits(['success'])
 
-/** 推送方式：每种协议各自的使用文档 */
-const PUSH_MODES: {
-  value: PushMode
-  label: string
-  description: string
-  docText: string
-  docUrl: string
-}[] = [
-  {
-    value: 'WEBSOCKET',
-    label: 'WebSocket 推送',
-    description: '全双工长连接，适合双向通信和在线交互，使用 ping/pong 保持连接。',
-    docText: 'WebSocket 文档',
-    docUrl: 'https://doc.iocoder.cn/websocket/'
-  },
-  {
-    value: 'SSE',
-    label: 'SSE 推送',
-    description: '基于 HTTP 的服务端单向推送，适合通知类消息，EventSource 按 retry 自动重连。',
-    docText: 'SSE 文档',
-    docUrl: 'https://doc.iocoder.cn/sse/' // SSE 文档待发布，发布后确认路径
-  }
-]
-const PUSH_MODE_KEY = 'yudao.push.mode' // 上次选择的推送方式
+const visible = ref(false)
+const submitting = ref(false)
+const pushing = ref<{ id?: number; title?: string }>({})
 
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 推送中
-const noticeId = ref<number>() // 待推送的公告编号
-const pushMode = ref<PushMode>('WEBSOCKET') // 推送方式
-
-/** 打开弹窗 */
-const open = async (id: number) => {
-  noticeId.value = id
-  // 默认选中上次的推送方式；该方式未开启、另一种已开启时，改为选中另一种
-  const lastMode = localStorage.getItem(PUSH_MODE_KEY) === 'SSE' ? 'SSE' : 'WEBSOCKET'
-  const config = await SseApi.getSseConfig()
-  const enabled = { WEBSOCKET: config?.websocketEnabled, SSE: config?.sseEnabled }
-  const otherMode = lastMode === 'SSE' ? 'WEBSOCKET' : 'SSE'
-  pushMode.value = !enabled[lastMode] && enabled[otherMode] ? otherMode : lastMode
-  dialogVisible.value = true
+/** 打开弹窗：row 为待推送的公告行 */
+const open = (row: any) => {
+  pushing.value = { id: row.id, title: row.title }
+  visible.value = true
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+defineExpose({ open })
 
 /** 确认推送 */
-const submitForm = async () => {
-  formLoading.value = true
+const submit = async () => {
+  submitting.value = true
   try {
-    await NoticeApi.pushNotice(noticeId.value!, pushMode.value)
-    localStorage.setItem(PUSH_MODE_KEY, pushMode.value)
-    dialogVisible.value = false
-    message.success('推送成功')
+    await NoticeApi.pushNotice(pushing.value.id!)
+    message.success('推送成功，公告内容已作为站内信发给用户')
+    visible.value = false
+    emit('success')
+  } catch {
+    // 请求层已统一提示，页面不重复弹
   } finally {
-    formLoading.value = false
+    submitting.value = false
   }
 }
 </script>
+
+<template>
+  <TnDialog :model-value="visible" title="推送公告" width="440px" @update:modelValue="visible = $event">
+    <p class="push-text">
+      将把公告<span class="push-title" data-token="title">「{{ pushing.title || '-' }}」</span>的内容作为站内信发送给用户，
+      接收人可在「我的站内信」查看；推送立即生效，请确认后执行。
+    </p>
+    <template #footer>
+      <div class="push-foot">
+        <TnButton @click="visible = false">取 消</TnButton>
+        <TnButton variant="primary" :loading="submitting" @click="submit">
+          {{ submitting ? '推送中…' : '确认推送' }}
+        </TnButton>
+      </div>
+    </template>
+  </TnDialog>
+</template>
+
+<style scoped lang="scss">
+.push-text {
+  margin: 0;
+  color: var(--tn-600);
+  font-size: var(--fs-aux);
+  line-height: 1.9;
+}
+
+.push-title {
+  color: var(--tn-800);
+  font-weight: 600;
+}
+
+.push-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+</style>
