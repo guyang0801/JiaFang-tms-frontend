@@ -44,7 +44,11 @@ const service: AxiosInstance = axios.create({
   withCredentials: false, // 禁用 Cookie 等信息
   // 自定义参数序列化函数
   paramsSerializer: (params) => {
-    return qs.stringify(params, { allowDots: true })
+    // allowDots 产出的数组下标是点号风格（conditions.0.field），Spring MVC 的 List 绑定只认
+    // bracket-index + dot-field（conditions[0].field）——岗位管理 S6 真实联调实测：点号风格
+    // 高级搜索条件被后端静默忽略。这里把纯数字下标段换成 bracket，其余点号路径（嵌套对象）不变。
+    const serialized = qs.stringify(params, { allowDots: true })
+    return serialized.replace(/\.(\d+)\./g, '[$1].')
   }
 })
 

@@ -1,0 +1,92 @@
+# 岗位管理 · 菜单契约（唯一真相源）· MOD-009 / 菜单 05-岗位管理
+# 来源：MD文档/01-系统管理/05-岗位管理/产品需求/产品需求-岗位管理.md（V1.0 已冻结）
+#       DEC-POST-001（复用原生岗位表与接口）/ DEC-POST-002（岗位不挂权限）/
+#       DEC-POST-003（岗位按租户隔离，PostDO 改继承 TenantBaseDO）
+# V1.1：S5 补登导出任务三端点（对齐租户/用户菜单公共 ExportTaskService 口径；字段与语义区不变）
+apis:
+  page: /system/post/page
+  get: /system/post/get
+  create: /system/post/create
+  update: /system/post/update
+  delete: /system/post/delete
+  deleteList: /system/post/delete-list
+  exportTask: /system/post/export-task
+  exportTaskGet: /system/post/export-task/{id}
+  exportTaskDownload: /system/post/export-task/{id}/download
+# 需求方 2026-11-27「通过，下一步吧」确认岗位管理 S3 原型（V1.2：操作人列+详情超链接）后登记
+prototype_approval:
+  status: approved
+  approved_by: 需求方
+  approved_at: 2026-11-27T00:00:21
+  tag: prototype-approved-20261127-0000
+  note: 用户原话「通过，下一步吧，重点考虑尽量不手搓，能封装的都封装再调用」；岗位管理 S3 原型（列表+表单+详情+导入导出，公共块全走登记组件）
+menu: post
+paradigm: tn
+fields:
+  - name: name
+    label: 岗位名称
+    type: text
+    doField: name
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: code
+    label: 岗位编码
+    type: text
+    doField: code
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: sort
+    label: 岗位顺序
+    type: number
+    doField: sort
+    required: false
+    in_list: true
+    in_form: true
+    in_search: none
+    token: true
+  - name: status
+    label: 状态
+    type: select
+    doField: status
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: remark
+    label: 备注
+    type: text
+    doField: remark
+    required: false
+    in_list: true
+    in_form: true
+    in_search: none
+    token: true
+  - name: createTime
+    label: 创建时间
+    type: date
+    doField: createTime
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: creatorName
+    label: 操作人
+    type: text
+    doField: creatorName
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+signature:
+  tokens: [name, code, sort, status, remark, createTime, creatorName]
+  gates: [postSearch, postAdvanced, postColumns, postCreate, postUpdate, postToggle, postDelete, postDetail, postImport, postExport]
+  allow_dynamic_component: false
