@@ -1,0 +1,15 @@
+component: TnDropdown
+kernel: ElDropdown
+props:
+  - label
+  - options
+  - trigger
+  - disabled
+slots: []
+usage: usage/TnDropdown.md
+example: <frontend-root>/src/views/dev/component-library/components/TnDropdownExample.vue
+allowed:
+  - ElDropdown
+  - ElDropdownMenu
+  - ElDropdownItem
+  - TnButton

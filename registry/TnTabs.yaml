@@ -1,0 +1,9 @@
+component: TnTabs
+kernel: ElTabs
+props:
+  - modelValue
+  - tabs
+  - switchable
+slots: []
+usage: usage/TnTabs.md
+example: <frontend-root>/src/views/system/audit/index.vue

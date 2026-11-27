@@ -1,0 +1,18 @@
+component: TnPermissionTree
+kernel: ElTree
+props:
+  - modelValue
+  - data
+  - nodeKey
+  - labelKey
+  - childrenKey
+  - readonly
+  - showToolbar
+  - defaultExpandAll
+  - emptyText
+slots: []
+usage: usage/TnPermissionTree.md
+example: <frontend-root>/src/views/dev/component-library/components/TnPermissionTreeExample.vue
+allowed:
+  - ElTree
+  - TnButton

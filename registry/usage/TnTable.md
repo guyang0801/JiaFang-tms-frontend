@@ -46,5 +46,27 @@
 </TnTable>
 ```
 
+### 标准范式：名称列详情超链接（跨菜单复用）
+
+首列业务名称常需要点击打开详情抽屉（岗位管理 S3 实证范式，租户/用户等菜单照抄）。要点：
+
+1. 列定义该列补 `slot: 'name'`（缺 slot 则 TnTable 不渲染具名插槽——岗位管理 V1.2 走查发现的根因）；
+2. 插槽内用登记件 `TnButton variant="text"` 承载链接观感，点击 `openDetail(row)`，锚定 `data-gate` 便于门禁与走查；
+3. **不新建链接组件**——一行模板的拼装，新组件收益低于维护成本（开发设计-岗位管理 §2 封装审计决策）。
+
+```vue
+<!-- post-columns.ts -->
+{ key: 'name', label: '岗位名称', slot: 'name', ... }
+
+<!-- index.vue -->
+<TnTable :columns="columns" ...>
+  <template #name="{ row }">
+    <TnButton variant="text" class="post-name-link" data-gate="postDetail" @click="openDetail(row)">
+      {{ row.name }}
+    </TnButton>
+  </template>
+</TnTable>
+```
+
 ## 门禁登记
 已登记（`registry/TnTable.yaml`）。

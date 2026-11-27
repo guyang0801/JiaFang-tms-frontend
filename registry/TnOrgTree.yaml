@@ -1,0 +1,20 @@
+component: TnOrgTree
+kernel: ElTree
+props:
+  - data
+  - selectedKey
+  - nodeKey
+  - labelKey
+  - childrenKey
+  - title
+  - showSearch
+  - showToolbar
+  - defaultExpandAll
+  - emptyText
+slots: []
+usage: usage/TnOrgTree.md
+example: <frontend-root>/src/views/dev/component-library/components/TnOrgTreeExample.vue
+allowed:
+  - ElTree
+  - TnButton
+  - TnInput

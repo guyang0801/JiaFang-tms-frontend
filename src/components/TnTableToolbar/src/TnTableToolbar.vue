@@ -54,6 +54,8 @@ const actionDisabled = (a: TnToolbarAction) =>
         v-if="primaryAction"
         variant="primary"
         :icon="primaryAction.icon"
+        :disabled="primaryAction.disabled"
+        :title="primaryAction.disabled ? primaryAction.disabledTip || '请先满足前置条件' : undefined"
         @click="emit('action', primaryAction.key)"
       >
         {{ primaryAction.label }}

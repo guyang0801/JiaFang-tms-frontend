@@ -14,6 +14,7 @@ import { TnCheckbox } from '@/components/TnCheckbox'
 import { TnInputNumber } from '@/components/TnInputNumber'
 import { TnTreeSelect } from '@/components/TnTreeSelect'
 import { TnDialog } from '@/components/TnDialog'
+import { TnUpload } from '@/components/TnUpload'
 import { ref, reactive } from 'vue'
 
 defineOptions({ name: 'TnExample' })
@@ -53,6 +54,8 @@ const deptId = ref(undefined as any)
 const treeOptions = [
   { id: 1, name: '总部', children: [{ id: 2, name: '华东大区' }, { id: 3, name: '华南大区' }] }
 ]
+const uploadUrl = ref('')
+const uploadDisabledUrl = ref('https://example.com/demo-license.png')
 </script>
 
 <template>
@@ -144,6 +147,15 @@ const treeOptions = [
           <TnButton variant="primary" @click="drawerVisible = false">确 定</TnButton>
         </template>
       </TnDrawer>
+    </div>
+    <div class="ex-section">
+      <h3>TnUpload（文件/图片上传 + 只读清单）</h3>
+      <div class="ex-row" style="max-width:420px">
+        <TnUpload v-model="uploadUrl" :limit="1" :file-type="['png', 'jpg', 'jpeg', 'pdf']" />
+      </div>
+      <div class="ex-row" style="max-width:420px;margin-top:8px">
+        <TnUpload v-model="uploadDisabledUrl" :limit="1" disabled :is-show-tip="false" />
+      </div>
     </div>
     <div class="ex-section">
       <h3>TnDialog（确认弹窗）</h3>

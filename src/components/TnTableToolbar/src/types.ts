@@ -17,4 +17,8 @@ export interface TnToolbarPrimaryAction {
   key: string
   label: string
   icon?: string
+  /** 置灰禁用（如「必须先从左侧树选中节点」） */
+  disabled?: boolean
+  /** 禁用时悬浮提示 */
+  disabledTip?: string
 }

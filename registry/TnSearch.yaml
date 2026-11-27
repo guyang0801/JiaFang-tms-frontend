@@ -4,6 +4,7 @@ props:
   - keywordHint
   - conditions
   - advCount
+  - showAdvanced
 slots:
   - default
 usage: usage/TnSearch.md

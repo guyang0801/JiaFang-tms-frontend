@@ -97,10 +97,17 @@ const addTask = (task: any) => {
   activeTab.value = 'task'
 }
 
-const onDownload = (id: string) => {
-  if (props.downloadTask) void props.downloadTask(id)
-  else emit('download', id)
+const onDownload = (t: any) => {
+  // 任务项自带 download 回调时优先（如导入失败明细），否则回退到统一的 downloadTask(id) 适配
+  if (typeof t.download === 'function') {
+    void t.download()
+    return
+  }
+  if (props.downloadTask) void props.downloadTask(t.id)
+  else emit('download', t.id)
 }
+
+const canDownload = (t: any) => t.status === '成功' || typeof t.download === 'function'
 
 const shortId = (id: string) => (id.length > 18 ? `${id.slice(0, 8)}…${id.slice(-6)}` : id)
 
@@ -205,11 +212,11 @@ defineExpose({ open, addTask })
             <td>{{ t.time }}</td>
             <td>
               <TnButton
-                v-if="t.status === '成功'"
+                v-if="canDownload(t)"
                 variant="text"
-                @click="onDownload(t.id)"
+                @click="onDownload(t)"
               >
-                下载
+                {{ t.downloadLabel || '下载' }}
               </TnButton>
               <span v-else class="tn-task-muted">—</span>
             </td>

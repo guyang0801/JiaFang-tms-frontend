@@ -1,0 +1,19 @@
+component: TnUserPicker
+kernel: composite
+props:
+  - title
+  - multiple
+  - deptId
+slots: []
+usage: usage/TnUserPicker.md
+example: <frontend-root>/src/views/dev/component-library/components/TnUserPickerExample.vue
+allowed:
+  - TnDrawer
+  - TnSearch
+  - TnQueryDrawer
+  - TnButton
+  - TnPagination
+  - ElTree
+  - ElTable
+  - ElTableColumn
+  - ElRadio

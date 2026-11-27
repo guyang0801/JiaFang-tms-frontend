@@ -1,0 +1,15 @@
+component: TnUpload
+kernel: UploadFile
+props:
+  - modelValue
+  - fileType
+  - fileSize
+  - limit
+  - drag
+  - disabled
+  - isShowTip
+  - directory
+  - width
+slots: []
+usage: usage/TnUpload.md
+example: <frontend-root>/src/views/dev/component-library/components/TnExample.vue

@@ -1,8 +1,8 @@
 {
   "$schema": "component-registry-v1",
   "name": "天枢 TMS 组件库",
-  "version": "1.6.0",
-  "updated": "2026-11-26",
+  "version": "1.10.0",
+  "updated": "2026-11-27",
   "spec": {
     "designDoc": "DESIGN.md",
     "reviewPage": "/prototype-kit/ui-spec.html",
@@ -481,6 +481,16 @@
       ]
     },
     {
+      "id": "TnTabs",
+      "source": "src/components/TnTabs/src/TnTabs.vue",
+      "registry": "registry/TnTabs.yaml",
+      "usage": "registry/usage/TnTabs.md",
+      "example": "src/views/system/audit/index.vue",
+      "whitelist": [
+        "TnTabs"
+      ]
+    },
+    {
       "id": "TnHelpTip",
       "source": "src/components/TnHelpTip/src/TnHelpTip.vue",
       "registry": "registry/TnHelpTip.yaml",
@@ -548,6 +558,16 @@
       "example": "src/views/dev/component-library/components/TnExample.vue",
       "whitelist": [
         "TnInput"
+      ]
+    },
+    {
+      "id": "TnUpload",
+      "source": "src/components/TnUpload/src/TnUpload.vue",
+      "registry": "registry/TnUpload.yaml",
+      "usage": "registry/usage/TnUpload.md",
+      "example": "src/views/dev/component-library/components/TnExample.vue",
+      "whitelist": [
+        "TnUpload"
       ]
     },
     {
@@ -677,6 +697,50 @@
       ]
     },
     {
+      "id": "TnPermissionTree",
+      "source": "src/components/TnPermissionTree/src/TnPermissionTree.vue",
+      "registry": "registry/TnPermissionTree.yaml",
+      "usage": "registry/usage/TnPermissionTree.md",
+      "example": "src/views/dev/component-library/components/TnPermissionTreeExample.vue",
+      "capability": "ui.permission-tree",
+      "whitelist": [
+        "TnPermissionTree"
+      ]
+    },
+    {
+      "id": "TnDropdown",
+      "source": "src/components/TnDropdown/src/TnDropdown.vue",
+      "registry": "registry/TnDropdown.yaml",
+      "usage": "registry/usage/TnDropdown.md",
+      "example": "src/views/dev/component-library/components/TnDropdownExample.vue",
+      "capability": "ui.dropdown",
+      "whitelist": [
+        "TnDropdown"
+      ]
+    },
+    {
+      "id": "TnOrgTree",
+      "source": "src/components/TnOrgTree/src/TnOrgTree.vue",
+      "registry": "registry/TnOrgTree.yaml",
+      "usage": "registry/usage/TnOrgTree.md",
+      "example": "src/views/dev/component-library/components/TnOrgTreeExample.vue",
+      "capability": "ui.org-tree",
+      "whitelist": [
+        "TnOrgTree"
+      ]
+    },
+    {
+      "id": "TnUserPicker",
+      "source": "src/components/TnUserPicker/src/TnUserPicker.vue",
+      "registry": "registry/TnUserPicker.yaml",
+      "usage": "registry/usage/TnUserPicker.md",
+      "example": "src/views/dev/component-library/components/TnUserPickerExample.vue",
+      "capability": "ui.user-picker",
+      "whitelist": [
+        "TnUserPicker"
+      ]
+    },
+    {
       "id": "useConfirm",
       "source": "src/hooks/web/useConfirm.ts",
       "registry": "registry/useConfirm.yaml",
@@ -685,6 +749,19 @@
       "capability": "ui.confirm",
       "whitelist": [
         "useConfirm"
+      ]
+    },
+    {
+      "id": "commonStatusOptions",
+      "source": "src/constants/commonStatus.ts",
+      "registry": "registry/commonStatus.yaml",
+      "usage": "registry/usage/commonStatus.md",
+      "example": "src/views/dev/component-library/components/commonStatusExample.vue",
+      "capability": "common-status-options",
+      "whitelist": [
+        "commonStatusOptions",
+        "commonStatusMetaOf",
+        "commonStatusUnknown"
       ]
     }
   ]

@@ -1,0 +1,26 @@
+# commonStatus · 公共能力 common-status-options 的常量层契约
+# 本体：src/constants/commonStatus.ts
+# 通用「启用/停用」状态选项、标签与语义色映射的唯一来源；消费方为 TnSelect/TnStatusTag。
+id: commonStatus
+component: commonStatusOptions
+name: 通用启用/停用状态选项
+capability: common-status-options
+kind: constants
+layer: frontend
+source: src/constants/commonStatus.ts
+stages: [S4, S5]
+contract:
+  exposes:
+    - commonStatusOptions: "TnOption[]（启用=0/success，停用=1/danger）"
+    - commonStatusMetaOf: "(value?: number) => TnOption，未知值归「未知/neutral」"
+    - commonStatusUnknown: "TnOption（兜底项）"
+  note: 状态口径 0 启用 / 1 停用，对齐后端 CommonStatusEnum；页面不得手写同义映射
+gateRules:
+  - 页面不得手写启用/停用标签与语义色映射，统一 import 本封装
+  - 未知值返回「未知/neutral」，不得抛错、不得页内自定义兜底
+usage: usage/commonStatus.md
+example: ../src/views/dev/component-library/components/commonStatusExample.vue
+whitelist:
+  - commonStatusOptions
+  - commonStatusMetaOf
+  - commonStatusUnknown
