@@ -1,0 +1,158 @@
+# 用户管理 · 菜单契约（唯一真相源）· MOD-009 / 菜单 03-用户管理
+# 来源：MD文档/01-系统管理/03-用户管理/产品需求/产品需求-用户管理.md（V1.1 已冻结）
+#       DEC-013（承运商账号独立）/ DEC-014（只挂角色、数据范围归角色管理）/
+#       DEC-015（初始密码沿用全局配置、不做通知下发）/ DEC-016（S3 评审 4 条修订）/ DEC-017（S4 评审修复）
+menu: user
+paradigm: tn
+fields:
+  - name: username
+    label: 账号
+    type: text
+    doField: username
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: nickname
+    label: 姓名
+    type: text
+    doField: nickname
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: mobile
+    label: 手机号
+    type: text
+    doField: mobile
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: email
+    label: 邮箱
+    type: text
+    doField: email
+    required: false
+    in_list: false
+    in_form: true
+    in_search: none
+    token: true
+  - name: dept_id
+    label: 所属组织
+    type: select
+    doField: dept_id
+    formField: deptId
+    required: false
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: post_ids
+    label: 岗位
+    type: multi-select
+    doField: post_ids
+    formField: postIds
+    required: false
+    in_list: true
+    in_form: true
+    in_search: none
+    token: true
+  - name: role_ids
+    label: 角色
+    type: multi-select
+    doField: role_ids
+    formField: roleIds
+    required: false
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: status
+    label: 状态
+    type: select
+    doField: status
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: expire_time
+    label: 到期日
+    type: date
+    doField: expire_time
+    formField: expireTime
+    required: false
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: account_type
+    label: 账号类型
+    type: select
+    doField: account_type
+    formField: accountType
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: lock_status
+    label: 锁定状态
+    type: select
+    doField: lock_status
+    formField: lockStatus
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: create_time
+    label: 创建时间
+    type: datetime
+    doField: create_time
+    formField: createTime
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: creator
+    label: 操作人
+    type: text
+    doField: creator
+    required: false
+    in_list: true
+    in_form: false
+    in_search: none
+    token: true
+  - name: password
+    label: 重置密码
+    type: password
+    doField: password
+    required: false
+    in_list: false
+    in_form: false
+    in_search: none
+    token: false
+signature:
+  tokens: [username, nickname, mobile, email, dept_id, post_ids, role_ids, status, expire_time, account_type, lock_status, create_time, creator]
+  gates: [userSearch, userAdvanced, userColumns, userCreate, userUpdate, userToggle, userDelete, userDetail, userImport, userExport, userResetPwd, userAssignRole]
+  allow_dynamic_component: false
+apis:
+  page: /system/user/page
+  get: /system/user/get
+  create: /system/user/create
+  update: /system/user/update
+  delete: /system/user/delete
+  deleteList: /system/user/delete-list
+  assignRole: /system/permission/assign-user-role
+prototype_approval:
+  status: approved
+  approved_by: 需求方
+  approved_at: 2026-11-26T23:20:00
+  tag: prototype-approved-20261126-2320
+  note: 用户原话「通过，下一步吧」；S3 原型含评审修订（导出/左树/一键重置密码/操作人列），公共块全走登记组件

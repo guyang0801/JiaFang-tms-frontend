@@ -76,18 +76,29 @@ export const exportUser = (params: any) => {
   return request.download({ url: '/system/user/export-excel', params })
 }
 
+// 提交异步导出任务（S5 后端补 /system/user/export-task 系列接口，先对齐岗位页模式）
+export const createExportTask = async (params: any) => {
+  return await request.post<any>({ url: '/system/user/export-task', data: params })
+}
+
+// 查询异步导出任务
+export const getExportTask = async (id: string) => {
+  return await request.get<any>({ url: `/system/user/export-task/${id}` })
+}
+
+// 下载异步导出任务结果
+export const downloadExportTask = async (id: string) => {
+  return await request.download({ url: `/system/user/export-task/${id}/download` })
+}
+
 // 下载用户导入模板
 export const importUserTemplate = () => {
   return request.download({ url: '/system/user/get-import-template' })
 }
 
-// 用户密码重置
-export const resetUserPassword = (id: number, password: string) => {
-  const data = {
-    id,
-    password
-  }
-  return request.put({ url: '/system/user/update-password', data: data })
+// 管理员重置用户密码为全局初始密码（服务端读 USER_INIT_PASSWORD_KEY，明文不出后端）
+export const resetUserPassword = (id: number) => {
+  return request.put({ url: '/system/user/reset-password', params: { id } })
 }
 
 // 用户状态修改

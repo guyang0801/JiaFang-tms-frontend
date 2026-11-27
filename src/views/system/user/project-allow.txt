@@ -1,0 +1,15 @@
+# 用户管理原型：公共工具/API 白名单（逐项登记，禁通配业务目录）
+# 组件 @/components/Tn* 走四件套登记，不在此处登记
+
+@/api/system/user
+# 角色挂接调用原生分配接口（PRD §5 / T-USR-06）
+@/api/system/permission
+# 组织/岗位/角色精简选项接口（S5 起下拉与左树数据接真实接口）
+@/api/system/dept
+@/api/system/post
+@/api/system/role
+# 公共能力方法层（capabilities.yaml provider 登记）
+@/hooks/web/useConfirm
+@/hooks/web/useDirtyCheck
+@/hooks/web/useExportTask
+@/utils/formatTime
