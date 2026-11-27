@@ -1,0 +1,13 @@
+# 操作日志与审计原型：公共工具/API 白名单（逐项登记，禁通配业务目录）
+# 组件 @/components/Tn* 走四件套登记，不在此处登记
+
+@/api/system/audit
+# 芋道原生 API 复用（贴原生逻辑：查询走原生 operatelog/loginLog api 文件）
+@/api/system/operatelog
+@/api/system/loginLog
+# S5 毕业：操作人选人下拉接原生 simple-list（原生 operatelog 页同款）
+@/api/system/user
+# 公共能力方法层（capabilities.yaml provider 登记）
+@/hooks/web/useConfirm
+@/hooks/web/useExportTask
+@/utils/formatTime

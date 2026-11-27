@@ -1,0 +1,264 @@
+# 操作日志与审计 · 菜单契约（唯一真相源）· MOD-009 / 菜单 13-操作日志与审计
+# 来源：MD文档/01-系统管理/13-操作日志与审计/产品需求/产品需求-操作日志与审计.md（V1.0 已冻结）
+#       DEC-LOG-001（单页三 Tab：操作日志/登录日志/导出审计，路由 /system/audit）
+#       DEC-LOG-002（补齐系统管理域 @LogRecord 埋点）/ DEC-LOG-003（泛化通用导出任务表）/
+#       DEC-LOG-004（日志不可删三层口径）
+# 三 Tab 合并 fields：操作日志（OperateLogDO）+ 登录日志（LoginLogDO）+ 导出任务（ExportTaskDO，S4 定名）；
+# id/userIp/userAgent/createTime 为多表共用 DO 字段名（列 prop 均同名，语义一致）。
+# 全页面只读：in_form 一律 false、required 一律 false（无表单无 rules）；S5 后端接真接口时
+# 沿用 project keyword+conditions 查询约定（与租户/岗位/字典菜单一致）。
+menu: audit
+paradigm: tn
+fields:
+  # ---------- Tab1 操作日志（OperateLogDO / system_operate_log） ----------
+  # 查询参数口径 = 原生 OperateLogPageReqVO 平铺字段（userId 选人/type/subType/action 模拟匹配/bizId/createTime[]），贴芋道原生逻辑（用户 2026-11-27 指示）
+  - name: userId
+    label: 操作人(userId，选人查询)
+    type: number
+    doField: userId
+    required: false
+    in_list: false
+    in_form: false
+    in_search: true
+    token: false
+  - name: id
+    label: 日志编号
+    type: number
+    doField: id
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+  - name: userName
+    label: 操作人
+    type: text
+    doField: userName
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: type
+    label: 操作模块
+    type: text
+    doField: type
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: subType
+    label: 操作名
+    type: text
+    doField: subType
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: action
+    label: 操作内容
+    type: text
+    doField: action
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: bizId
+    label: 业务编号
+    type: number
+    doField: bizId
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: userIp
+    label: 操作IP
+    type: text
+    doField: userIp
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: createTime
+    label: 操作时间
+    type: date
+    doField: createTime
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: traceId
+    label: 链路追踪
+    type: text
+    doField: traceId
+    required: false
+    in_list: false
+    in_form: false
+    in_search: false
+    token: true
+  - name: requestMethod
+    label: 请求方法
+    type: text
+    doField: requestMethod
+    required: false
+    in_list: false
+    in_form: false
+    in_search: false
+    token: true
+  - name: requestUrl
+    label: 请求地址
+    type: text
+    doField: requestUrl
+    required: false
+    in_list: false
+    in_form: false
+    in_search: false
+    token: true
+  - name: userAgent
+    label: 浏览器UA
+    type: text
+    doField: userAgent
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+  - name: extra
+    label: 拓展字段
+    type: text
+    doField: extra
+    required: false
+    in_list: false
+    in_form: false
+    in_search: false
+    token: true
+  # ---------- Tab2 登录日志（LoginLogDO / system_login_log） ----------
+  # 查询参数口径 = 原生 LoginLogPageReqVO（username/userIp/status 布尔/createTime[]）；列表展示 result 语义（成功/失败）
+  - name: logType
+    label: 登录类型
+    type: select
+    doField: logType
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+  - name: username
+    label: 用户账号
+    type: text
+    doField: username
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: result
+    label: 登录结果
+    type: select
+    doField: result
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  # ---------- Tab3 导出审计（通用导出任务表，S4 定名；DEC-LOG-003） ----------
+  - name: exporterName
+    label: 导出人
+    type: text
+    doField: exporterName
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: sourceModule
+    label: 来源模块
+    type: text
+    doField: sourceModule
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: exportCount
+    label: 导出条数
+    type: number
+    doField: exportCount
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+  - name: taskStatus
+    label: 任务状态
+    type: select
+    doField: taskStatus
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: fileName
+    label: 文件名
+    type: text
+    doField: fileName
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+  - name: masked
+    label: 脱敏标记
+    type: select
+    doField: masked
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+  - name: finishTime
+    label: 完成时间
+    type: date
+    doField: finishTime
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+  - name: filterCondition
+    label: 筛选条件
+    type: text
+    doField: filterCondition
+    required: false
+    in_list: false
+    in_form: false
+    in_search: false
+    token: true
+  - name: failReason
+    label: 失败原因
+    type: text
+    doField: failReason
+    required: false
+    in_list: false
+    in_form: false
+    in_search: false
+    token: true
+signature:
+  tokens: [id, userName, type, subType, action, bizId, userIp, createTime, traceId, requestMethod, requestUrl, userAgent, extra, logType, username, result, exporterName, sourceModule, exportCount, taskStatus, fileName, masked, finishTime, filterCondition, failReason]
+  gates: [auditTabs, auditSearch, auditAdvanced, auditColumns, auditExport, operateDetail, loginDetail, exportDetail]
+  allow_dynamic_component: false
+apis:
+  # v1.1（2026-11-27 S5 毕业）：移除 operateGet/loginGet——详情抽屉按原生 operatelog 同款
+  # 直接消费行数据，不发 /get 请求（贴原生逻辑，用户 2026-11-27 指示）；/get 端点原生仍保留。
+  operatePage: /system/operate-log/page
+  loginPage: /system/login-log/page
+  exportTaskPage: /system/export-task/page
+  exportTaskCreate: /system/export-task/create
+  exportTaskGet: /system/export-task/get
+  exportTaskDownload: /system/export-task/download
