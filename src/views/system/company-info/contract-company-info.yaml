@@ -1,0 +1,40 @@
+# 企业信息管理 · 菜单契约（唯一真相源）· MOD-009 / 菜单 09-企业信息管理
+# 来源：MD文档/01-系统管理/09-企业信息管理/产品需求/产品需求-企业信息管理.md（V1.0 已冻结）
+#       DEC-CI-001（列表 CRUD）/ DEC-CI-002（全局不分租户，仅管理员可改）/ DEC-CI-003（编码必填唯一建后不可改）
+# 口径：全仓新增（决策记录对标三态「新增」）；后端全新表 + CRUD 接口（S4 定接口映射）
+# 范围：无导入导出、无启停状态机、无高级搜索（PRD §8/§13）
+apis:
+  page: /system/company-info/page
+  get: /system/company-info/get
+  create: /system/company-info/create
+  update: /system/company-info/update
+  delete: /system/company-info/delete
+  deleteList: /system/company-info/delete-list
+menu: company-info
+paradigm: tn
+fields:
+  - { name: name, label: 企业名称, type: text, required: true, in_list: true, in_form: true, in_search: both, token: true }
+  - { name: code, label: 企业编码, type: text, required: true, in_list: true, in_form: true, in_search: both, lock_on_edit: true, token: true }
+  - { name: shortName, label: 企业简称, type: text, required: false, in_list: true, in_form: true, in_search: advanced, token: true }
+  - { name: creditCode, label: 统一社会信用代码, type: text, required: false, in_list: true, in_form: true, in_search: advanced, token: true }
+  - { name: legalPerson, label: 法定代表人, type: text, required: false, in_list: false, in_form: true, in_search: none, token: true }
+  - { name: areaId, label: 所在省市区, type: number, required: false, in_list: false, in_form: true, in_search: none, token: true }
+  - { name: address, label: 详细地址, type: text, required: false, in_list: false, in_form: true, in_search: none, token: true }
+  - { name: contactName, label: 联系人, type: text, required: false, in_list: true, in_form: true, in_search: advanced, token: true }
+  - { name: contactPhone, label: 联系电话, type: text, required: false, in_list: true, in_form: true, in_search: advanced, token: true }
+  - { name: contactEmail, label: 联系邮箱, type: text, required: false, in_list: false, in_form: true, in_search: none, token: true }
+  - { name: logoUrl, label: 企业logo, type: text, required: false, in_list: false, in_form: true, in_search: none, token: true }
+  - { name: licenseUrl, label: 营业执照, type: text, required: false, in_list: false, in_form: true, in_search: none, token: true }
+  - { name: introduction, label: 企业简介, type: text, required: false, in_list: false, in_form: true, in_search: none, token: true }
+  - { name: remark, label: 备注, type: text, required: false, in_list: false, in_form: true, in_search: none, token: true }
+  - { name: updateTime, label: 更新时间, type: date, required: false, in_list: true, in_form: false, in_search: advanced, token: true }
+  - { name: updaterName, label: 更新人, type: text, required: false, in_list: true, in_form: false, in_search: none, token: true }
+signature:
+  tokens: [name, code, shortName, creditCode, legalPerson, areaId, address, contactName, contactPhone, contactEmail, logoUrl, licenseUrl, introduction, remark, updateTime, updaterName]
+  gates: [companyInfoSearch, companyInfoAdvanced, companyInfoColumns, companyInfoCreate, companyInfoUpdate, companyInfoDelete, companyInfoDetail]
+  allow_dynamic_component: false
+prototype_approval:
+  approved_by: 用户
+  approved_at: 2026-11-27T13:40
+  approved_note: 通过，冻结进 S4（第三轮验收：TnUpload 四件套整改 + 高级搜索补齐后通过；前两轮意见=营业执照顶部+OCR 回填、查询区补高级搜索，均已落）
+  artifact: src/views/system/company-info/index.vue
