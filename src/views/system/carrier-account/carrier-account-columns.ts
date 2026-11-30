@@ -1,9 +1,10 @@
 // 承运商账号管理 · 列定义（纯常量字面量，契约 fields 的 in_list 子集；门禁 columns.ts 判据源）
-// 锁定列（序号/操作）恒显示恒冻结，不参与列设置（DESIGN §四）；无批量操作故不设选择列
+// 锁定列（选择/序号/操作）恒显示恒冻结，不参与列设置（DESIGN §四）；批量删除走 TnTableToolbar
 // token 与契约字段 key 对齐；prop 与契约字段 name/doField 对齐（snake_case）
 // 业务列一律 minWidth：容器变宽时按比例吃掉剩余空间（自适应），窄屏才横向滚动
 
 export const defaultColumns = [
+  { type: 'selection', width: 42, fixed: true },
   { type: 'index', label: '序号', width: 52, fixed: true },
   { prop: 'username', label: '账号', minWidth: 112, slot: 'username', token: 'username', visible: true },
   { prop: 'nickname', label: '姓名', minWidth: 96, slot: 'nickname', token: 'nickname', visible: true },

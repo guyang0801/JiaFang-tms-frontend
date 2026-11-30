@@ -3,7 +3,6 @@ import { createMockAdapter } from './adapter-core'
 import { service } from '@/config/axios/service'
 import { postMockRoutes } from './post'
 import { roleMockRoutes } from './role'
-import { carrierAccountMockRoutes } from './carrier-account'
 import { noRuleMockRoutes } from './no-rule'
 
 // 登录页已在 S5 毕业接真接口，登录 mock 已删除；后续页面按契约在此登记。
@@ -13,11 +12,11 @@ import { noRuleMockRoutes } from './no-rule'
 // 字典管理 mock 已在 S5 毕业删除（2026-11-27，页面接真接口 /system/dict-type/*、/system/dict-data/*、/system/dict/export-task*）。
 // 组织管理 mock 已在 S5 毕业删除（2026-11-27，页面接真接口 /system/organization/*）。
 // 菜单管理 mock 已在 S5 毕业删除（2026-11-27，页面接真接口 /system/menu/*）。
+// 承运商账号管理 mock 已在 S5 毕业删除（2026-11-30，页面接真接口 /system/carrier-account/*，
+// 角色下拉走原生 /system/role/simple-list）。
 const mockGroups: { scope: string; routes: any[] }[] = [
   { scope: 'POST', routes: postMockRoutes },
   { scope: 'ROLE', routes: roleMockRoutes },
-  // 承运商账号管理原型态（S3）：含本页全部接口 + 角色简单列表（角色下拉原型数据源）
-  { scope: 'CARRIER_ACCOUNT', routes: carrierAccountMockRoutes },
   // 单据编号规则原型态（S3）：规则 CRUD/预览/导出任务中心（VITE_MOCK_NO_RULE）
   { scope: 'NO_RULE', routes: noRuleMockRoutes },
   // 操作日志与审计 mock 已在 S5 毕业删除（2026-11-27，三 Tab 接真接口：

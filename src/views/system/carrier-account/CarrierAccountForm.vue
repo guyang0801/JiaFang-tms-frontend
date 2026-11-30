@@ -32,7 +32,7 @@ const visible = ref(false)
 const submitting = ref(false)
 const formType = ref<'create' | 'update'>('create')
 
-// 角色选项由页面注入（原型态走 mock 的简单角色列表，S5 接真实精简接口）
+// 角色选项由页面注入（S5 起走真接口 /system/role/simple-list）
 const roleOptionList = computed(() => props.roleOptions || [])
 const statusOptions = [
   { label: '启用', value: 0 },
@@ -56,6 +56,18 @@ const dirty = useDirtyCheck(() => form, { ignore: ['id'] })
 
 const isEdit = computed(() => formType.value === 'update')
 const dialogTitle = computed(() => (isEdit.value ? '编辑承运商账号' : '新增承运商账号'))
+
+// 创建时到期日不得早于今天；编辑保留历史到期日（过去日期可读、不强制改）
+const todayText = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+const disabledPastDate = (date: Date) => {
+  if (isEdit.value) return false
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  return date.getTime() < today.getTime()
+}
 
 const formFields = [
   { key: 'username', label: '账号' },
@@ -124,13 +136,19 @@ const cancelLeave = () => {
 const submit = async () => {
   const valid = await formRef.value?.validate().catch(() => false)
   if (!valid) return
+  // 日期选择器禁选过去日期，仍拦截手动输入的过期日期（编辑态不受限）
+  if (!isEdit.value && form.expireTime && form.expireTime < todayText()) {
+    message.error('到期日不能早于今天')
+    return
+  }
   submitting.value = true
   try {
     const payload = {
-      username: form.username,
-      nickname: form.nickname,
-      mobile: form.mobile,
-      carrierName: form.carrierName,
+      // 文本字段提交前统一 trim（空白校验在 rules，trim 后落库）
+      username: String(form.username ?? '').trim(),
+      nickname: String(form.nickname ?? '').trim(),
+      mobile: String(form.mobile ?? '').trim(),
+      carrierName: String(form.carrierName ?? '').trim(),
       roleIds: (form.roleIds || []).map(Number),
       status: form.status,
       // 空 = 长期有效（PRD §12：到期日选填，留空即长期）
@@ -191,7 +209,7 @@ const submit = async () => {
           </template>
           <template #nickname>
             <div class="form-field" data-token="nickname">
-              <TnInput v-model="form.nickname" :maxlength="20" show-word-limit placeholder="请输入姓名" clearable />
+              <TnInput v-model="form.nickname" :maxlength="30" show-word-limit placeholder="请输入姓名" clearable />
             </div>
           </template>
           <template #mobile>
@@ -201,7 +219,7 @@ const submit = async () => {
           </template>
           <template #carrierName>
             <div class="form-field" data-token="carrier_name">
-              <TnInput v-model="form.carrierName" :maxlength="50" placeholder="请输入承运商名称" clearable />
+              <TnInput v-model="form.carrierName" :maxlength="64" placeholder="请输入承运商名称" clearable />
             </div>
           </template>
           <template #role_ids>
@@ -216,7 +234,13 @@ const submit = async () => {
           </template>
           <template #expire_time>
             <div class="form-field" data-token="expire_time">
-              <TnDatePicker v-model="form.expireTime" type="date" value-format="YYYY-MM-DD" placeholder="留空 = 长期有效" />
+              <TnDatePicker
+                v-model="form.expireTime"
+                type="date"
+                value-format="YYYY-MM-DD"
+                placeholder="留空 = 长期有效"
+                :disabled-date="disabledPastDate"
+              />
             </div>
           </template>
         </TnForm>

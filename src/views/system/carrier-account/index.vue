@@ -33,6 +33,7 @@ const message = useMessage()
 const loading = ref(false)
 const list = ref<any[]>([])
 const total = ref(0)
+const checkedIds = ref<number[]>([])
 
 const pager = reactive({ pageNo: 1, pageSize: 10 })
 
@@ -95,15 +96,32 @@ const formatDay = (value?: string | number) => (value ? formatDate(value, 'YYYY-
 
 /* ---------- 必填校验唯一来源：契约 required=true 的六个字段（配方页 rules 由 index 下发） ---------- */
 const formRules = {
-  username: [{ required: true, message: '请输入账号', trigger: 'blur' }],
-  nickname: [{ required: true, message: '请输入姓名', trigger: 'blur' }],
+  username: [
+    { required: true, message: '请输入账号', trigger: 'blur' },
+    { pattern: /^[a-zA-Z0-9_.]{4,30}$/, message: '账号须为 4-30 位字母、数字、下划线或点', trigger: 'blur' }
+  ],
+  nickname: [
+    { required: true, message: '请输入姓名', trigger: 'blur' },
+    { pattern: /\S/, message: '姓名不能为空白', trigger: 'blur' },
+    { max: 30, message: '姓名最多 30 个字符', trigger: 'blur' }
+  ],
   mobile: [
     { required: true, message: '请输入手机号', trigger: 'blur' },
     { pattern: /^1\d{10}$/, message: '手机号须为 11 位数字', trigger: 'blur' }
   ],
-  carrierName: [{ required: true, message: '请输入承运商名称', trigger: 'blur' }],
-  roleIds: [{ required: true, type: 'array', message: '请选择角色', trigger: 'change' }],
-  status: [{ required: true, message: '请选择状态', trigger: 'change' }]
+  carrierName: [
+    { required: true, message: '请输入承运商名称', trigger: 'blur' },
+    { pattern: /\S/, message: '承运商名称不能为空白', trigger: 'blur' },
+    { max: 64, message: '承运商名称最多 64 个字符', trigger: 'blur' }
+  ],
+  roleIds: [
+    { required: true, type: 'array', message: '请选择角色', trigger: 'change' },
+    { type: 'array', min: 1, max: 20, message: '角色数量须为 1~20 个', trigger: 'change' }
+  ],
+  status: [
+    { required: true, message: '请选择状态', trigger: 'change' },
+    { type: 'enum', enum: [0, 1], message: '状态只能是启用或停用', trigger: 'change' }
+  ]
 }
 
 /* ---------- 列定义与列设置（锁定列不参与配置；抽屉本体是登记件 TnColumnSetting） ---------- */
@@ -269,24 +287,39 @@ const onSizeChange = (size: number) => {
   getList()
 }
 
-/* ---------- 主操作按钮条（登记件 TnTableToolbar）：新增 | 导出 | 列设置 刷新，同行不换行 ---------- */
-// 操作集精简（DEC-CA-003）：不做导入/批量开号；删除在操作列逐行执行
+/* ---------- 主操作按钮条（登记件 TnTableToolbar）：新增 | 导出 批量删除 | 列设置 刷新，同行不换行 ---------- */
+// 操作集精简（DEC-CA-003）：不做导入/批量开号；批量删除按契约 delete-list 整批原子执行
 const primaryAction = { key: 'create', label: '新增账号', icon: 'ep:plus' }
-const toolbarActions: TnToolbarAction[] = [{ key: 'export', label: '导出', icon: 'ep:download', always: true }]
+const toolbarActions: TnToolbarAction[] = [
+  { key: 'export', label: '导出', icon: 'ep:download', always: true },
+  { key: 'delete', label: '批量删除', icon: 'ep:delete', variant: 'danger', always: false }
+]
 
 const onToolbarAction = (key: string) => {
   if (key === 'create') openCreate()
   else if (key === 'export') handleExport()
+  else if (key === 'delete') askDeleteBatch()
+}
+
+const onSelectionChange = (rows: any[]) => {
+  checkedIds.value = rows.map((row) => row.id)
+}
+
+const clearSelection = () => {
+  tableRef.value?.clearSelection()
+  checkedIds.value = []
 }
 
 /* ---------- 抽屉：新增/编辑、详情、导出任务中心 ---------- */
+const tableRef = ref()
 const formRef = ref()
 const detailRef = ref()
 const exportRef = ref()
 
 const openCreate = () => formRef.value?.open('create')
 const openEdit = (row: any) => formRef.value?.open('update', row)
-const openDetail = (row: any) => detailRef.value?.open(row)
+// 详情按 id 走真接口 GET /get（不直接用列表行），由详情抽屉内部取数并归一
+const openDetail = (row: any) => detailRef.value?.open(row.id)
 
 /* ---------- 二次确认（启停/删除/重置密码）：状态机在 useConfirm，弹窗是登记件 TnDialog ---------- */
 const { confirmState, confirmLoading, askConfirm, closeConfirm, runConfirm } = useConfirm()
@@ -322,6 +355,25 @@ const askDelete = (row: any) => {
   )
 }
 
+// 契约 delete-list：整批原子删除（任一账号校验失败则整批不删，无部分成功）
+const askDeleteBatch = () => {
+  if (!checkedIds.value.length) {
+    message.warning('请先勾选要删除的账号')
+    return
+  }
+  const ids = [...checkedIds.value]
+  askConfirm(
+    '批量删除账号（整批原子）',
+    `将对选中的 ${ids.length} 个账号执行整批原子删除：任一账号校验失败则整批不删（无部分成功）；逻辑删除后账号不回收、历史审计署名保留。已有业务留痕的账号建议停用而非删除。`,
+    async () => {
+      await CarrierAccountApi.deleteCarrierAccountList(ids)
+      clearSelection()
+      message.success('整批删除已提交')
+      await getList()
+    }
+  )
+}
+
 /* ---------- 重置密码：一键重置为全局初始密码，仅二次确认（继承 DEC-015） ---------- */
 // S5 服务端化：前端只传 id，服务端读初始密码配置落库，明文不出后端
 const askResetPwd = (row: any) => {
@@ -347,9 +399,10 @@ const handleExport = () => {
     '导出当前筛选结果',
     '导出走任务中心异步生成 .xlsx，完成后可在任务中心下载。',
     async () => {
+      // 导出全量由服务端 fetcher 置 PAGE_SIZE_NONE，前端不再传超大 pageSize（PageParam 上限 200）
       const params: any = {
         pageNo: 1,
-        pageSize: 10000,
+        pageSize: 10,
         keyword: keyword.value || undefined,
         conditions: buildConditions()
       }
@@ -387,16 +440,19 @@ onMounted(() => {
         <div class="ca-card-title">
           全部承运商账号
           <span class="ca-card-sub">共 <b>{{ total }}</b> 个账号</span>
+          <span v-if="checkedIds.length" class="ca-card-sub">已选 <b>{{ checkedIds.length }}</b> 项</span>
         </div>
         <!-- 主按钮条为登记件 TnTableToolbar，契约门闩用 data-covers 显式委派 -->
         <TnTableToolbar
           as-primary-bar
           :primary-action="primaryAction"
           :actions="toolbarActions"
+          :selected-count="checkedIds.length"
           show-export
           data-gate="caCreate"
-          data-covers="caExport,caColumns"
+          data-covers="caExport,caColumns,caDelete"
           @action="onToolbarAction"
+          @clear="clearSelection"
           @refresh="getList"
           @export="handleExport"
           @columns="columnVisible = true"
@@ -404,6 +460,7 @@ onMounted(() => {
       </div>
 
       <TnTable
+        ref="tableRef"
         :columns="visibleColumns"
         :data="list"
         :loading="loading"
@@ -411,6 +468,7 @@ onMounted(() => {
         sticky-header
         :ops-width="228"
         ops-fixed="right"
+        @selection-change="onSelectionChange"
       >
         <template #empty>
           <div class="ca-empty">
@@ -517,7 +575,7 @@ onMounted(() => {
 
     <!-- 表单 / 详情 / 导出任务中心 -->
     <CarrierAccountForm ref="formRef" :rules="formRules" :role-options="roleOptions" @success="getList" />
-    <CarrierAccountDetail ref="detailRef" :role-options="roleOptions" />
+    <CarrierAccountDetail ref="detailRef" :role-options="roleOptions" :normalize-row="normalizeRow" />
     <CarrierAccountExport ref="exportRef" :tasks="exportTask.tasks.value" :download-task="exportTask.downloadTask" />
   </div>
 </template>

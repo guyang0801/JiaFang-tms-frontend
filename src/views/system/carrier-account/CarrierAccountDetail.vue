@@ -5,16 +5,19 @@ import { computed, ref } from 'vue'
 import { TnDetailDrawer } from '@/components/TnDetailDrawer'
 import type { TnDetailTab } from '@/components/TnDetailDrawer'
 import { TnStatusTag } from '@/components/TnStatusTag'
+import { getCarrierAccount } from '@/api/system/carrier-account'
 import { formatDate } from '@/utils/formatTime'
 
 defineOptions({ name: 'SystemCarrierAccountDetail' })
 
-// 角色选项由页面注入（原型态走 mock 的简单角色列表）
+// 角色选项由页面注入（S5 起走真接口 /system/role/simple-list）；
+// normalizeRow 由列表页注入，详情与列表共用同一份 VO→契约字段归一实现
 const props = withDefaults(
   defineProps<{
     roleOptions?: { label: string; value: number }[]
+    normalizeRow?: (row: any) => any
   }>(),
-  { roleOptions: () => [] }
+  { roleOptions: () => [], normalizeRow: undefined }
 )
 
 const roleOptionList = computed(() => props.roleOptions || [])
@@ -23,7 +26,7 @@ const visible = ref(false)
 const activeTab = ref('logs')
 const view = ref<any>({})
 
-const open = (row: any) => {
+const fillView = (row: any) => {
   view.value = {
     username: row.username,
     nickname: row.nickname,
@@ -36,8 +39,20 @@ const open = (row: any) => {
     create_time: row.create_time ? formatDate(row.create_time, 'YYYY-MM-DD HH:mm') : '-',
     creator: row.creator || '-'
   }
+}
+
+// 按 id 取最新详情（契约 GET /get），归一后渲染；请求失败保持空态，不复用列表行冒充服务端数据
+const open = async (id: number | string) => {
+  view.value = {}
   activeTab.value = 'logs'
   visible.value = true
+  try {
+    const data: any = await getCarrierAccount(Number(id))
+    if (!data) return
+    fillView(props.normalizeRow ? props.normalizeRow(data) : data)
+  } catch {
+    // 请求层已统一提示，抽屉保留空态
+  }
 }
 defineExpose({ open })
 

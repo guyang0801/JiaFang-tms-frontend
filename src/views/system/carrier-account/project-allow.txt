@@ -2,7 +2,7 @@
 # 组件 @/components/Tn* 走四件套登记，不在此处登记
 
 @/api/system/carrier-account
-# 角色下拉选项（DEC-014 只挂角色；原型态走 mock 的简单角色列表，S5 起接真实精简接口）
+# 角色下拉选项（DEC-014 只挂角色；S5 起接真实精简接口 /system/role/simple-list）
 @/api/system/role
 # 公共能力方法层（capabilities.yaml provider 登记）
 @/hooks/web/useConfirm
