@@ -8,6 +8,7 @@ import { TnButton } from '@/components/TnButton'
 import { TnCheckbox } from '@/components/TnCheckbox'
 import { TnForm } from '@/components/TnForm'
 import { TnInput } from '@/components/TnInput'
+import { TnTabs } from '@/components/TnTabs'
 import Verify from '../../components/Verifition/src/Verify.vue'
 import * as LoginApi from '@/api/login'
 import * as authUtil from '@/utils/auth'
@@ -21,6 +22,18 @@ const captchaEnabled = import.meta.env.VITE_APP_CAPTCHA_ENABLE === 'true'
 // 登录页在页面内展示失败原因（describeError / resetErrorText），请求层不再重复弹通知
 const silentError = { silentErrorMessage: true }
 
+// 单网址双身份：1=内部人员（管理端），2=承运商（承运商端）；
+// 与后端 account_type 强校验，选错身份直接拒绝登录。
+const loginRole = ref<1 | 2>(1)
+const roleTabs = [
+  { key: '1', label: '内部人员' },
+  { key: '2', label: '承运商' }
+]
+const onRoleChange = (key: string) => {
+  loginRole.value = key === '2' ? 2 : 1
+  feedback.value = ''
+}
+
 const form = reactive({
   tenantCode: '',
   username: '',
@@ -31,7 +44,7 @@ const form = reactive({
 
 // 契约静态规则保留四个必填；实际校验用 effectiveRules（验证码由 Verify 弹层单独把关）
 const loginRules = {
-  tenantCode: [{ required: true, message: '请输入分公司编码', trigger: 'blur' }],
+  tenantCode: [{ required: true, message: '请输入组织编码', trigger: 'blur' }],
   username: [{ required: true, message: '请输入账号', trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
   captchaVerification: [{ required: true, message: '请完成滑块验证', trigger: 'change' }]
@@ -71,7 +84,7 @@ const resetForm = reactive({
 })
 
 const resetRules = {
-  resetTenantCode: [{ required: true, message: '请输入分公司编码', trigger: 'blur' }],
+  resetTenantCode: [{ required: true, message: '请输入组织编码', trigger: 'blur' }],
   mobile: [{ required: true, message: '请输入手机号', trigger: 'blur' }],
   smsCode: [{ required: true, message: '请输入短信验证码', trigger: 'blur' }],
   newPassword: [{ required: true, message: '请输入新密码', trigger: 'blur' }],
@@ -119,7 +132,7 @@ const sendSmsCode = async () => {
   resetFeedback.value = ''
   resetTone.value = 'error'
   if (!resetForm.resetTenantCode) {
-    resetFeedback.value = '请先填写分公司编码'
+    resetFeedback.value = '请先填写组织编码'
     return
   }
   if (!/^1\d{10}$/.test(resetForm.mobile)) {
@@ -187,12 +200,13 @@ const showCaptcha = () => {
 const describeError = (err: any) => {
   const msg = String(err?.msg || err?.message || err || '').trim()
   // 兜底：拿不到后端 msg 时不原样显示英文 'error'
-  if (!msg || /^error$/i.test(msg)) return '登录失败，请检查分公司编码、账号和密码'
-  if (msg.includes('租户') || msg.includes('tenant') || msg.includes('分公司')) return '分公司编码未找到，请核对后重试'
+  if (!msg || /^error$/i.test(msg)) return '登录失败，请检查组织编码、账号和密码'
+  if (msg.includes('登录身份') || msg.includes('账号类型')) return '所选登录身份与账号类型不匹配，请切换身份后重试'
+  if (msg.includes('租户') || msg.includes('tenant') || msg.includes('分公司') || msg.includes('组织')) return '组织编码未找到，请核对后重试'
   if (msg.includes('验证码')) return '滑块验证未通过，请重试'
   if (msg.includes('锁定') || msg.includes('locked')) return '账号已锁定，请 30 分钟后再试'
   if (msg.includes('Bad credentials') || msg.includes('账号或密码')) return '账号或密码错误，请重试'
-  return msg || '登录失败，请检查分公司编码、账号和密码'
+  return msg || '登录失败，请检查组织编码、账号和密码'
 }
 
 const doLogin = async () => {
@@ -200,7 +214,7 @@ const doLogin = async () => {
   try {
     const tenantId = await LoginApi.getTenantIdByCode(form.tenantCode, silentError)
     authUtil.setTenantId(tenantId)
-    const token = await LoginApi.login({ ...form } as any, silentError)
+    const token = await LoginApi.login({ ...form, loginRole: loginRole.value } as any, silentError)
     if (!token) throw new Error('登录失败')
     if (form.rememberMe) authUtil.setLoginForm({ ...form } as any)
     else authUtil.removeLoginForm()
@@ -262,7 +276,7 @@ const submit = async () => {
               </div>
               <div class="point">
                 <span class="point-index">02</span>
-                <span><b>安全可靠</b> · 分公司隔离，操作全程留痕</span>
+                <span><b>安全可靠</b> · 组织隔离，操作全程留痕</span>
               </div>
               <div class="point">
                 <span class="point-index">03</span>
@@ -280,8 +294,16 @@ const submit = async () => {
         <div v-show="mode === 'login'">
         <header class="form-head">
           <h2 class="form-title">账号登录</h2>
-          <p class="form-sub">使用分公司账号信息进入运输管理平台</p>
+          <p class="form-sub">{{ loginRole === 1 ? '使用内部账号进入管理端' : '使用承运商账号进入承运商端' }}</p>
         </header>
+
+        <div class="login-role-tabs" data-token="loginRole" data-gate="loginRole">
+          <TnTabs
+            :model-value="String(loginRole)"
+            :tabs="roleTabs"
+            @update:model-value="onRoleChange"
+          />
+        </div>
 
         <TnForm
           ref="formRef"
@@ -295,8 +317,8 @@ const submit = async () => {
         >
           <template #tenantCode>
             <div class="login-field" data-token="tenantCode" data-gate="tenantResolve">
-              <label class="field-label"><i>*</i>分公司编码</label>
-              <TnInput v-model="form.tenantCode" size="large" placeholder="请输入分公司编码" autocomplete="off">
+              <label class="field-label"><i>*</i>组织编码</label>
+              <TnInput v-model="form.tenantCode" size="large" placeholder="请输入组织编码" autocomplete="off">
                 <template #prefix>
                   <svg viewBox="0 0 24 24" class="input-icon" aria-hidden="true">
                     <path d="M4 21V7l8-4 8 4v14M4 21h16M9 21v-5h6v5" />
@@ -374,7 +396,7 @@ const submit = async () => {
           </template>
         </TnForm>
 
-        <p class="form-note">承运商请使用挂靠分公司编码 + 账号 + 密码登录。</p>
+        <p class="form-note">{{ loginRole === 1 ? '内部人员请使用本单位编码 + 账号 + 密码登录。' : '承运商请使用挂靠组织编码 + 承运商账号 + 密码登录。' }}</p>
         </div>
 
         <!-- 忘记密码：短信自助重置（CHG MOD-009，2026-11-26 需求方批准） -->
@@ -396,11 +418,11 @@ const submit = async () => {
           >
             <template #resetTenantCode>
               <div class="login-field" data-token="resetTenantCode">
-                <label class="field-label"><i>*</i>分公司编码</label>
+                <label class="field-label"><i>*</i>组织编码</label>
                 <TnInput
                   v-model="resetForm.resetTenantCode"
                   size="large"
-                  placeholder="请输入分公司编码"
+                  placeholder="请输入组织编码"
                   autocomplete="off"
                 />
               </div>
@@ -692,6 +714,14 @@ const submit = async () => {
   margin: 6px 0 0;
   color: var(--tn-500);
   font-size: var(--fs-aux);
+}
+
+// 单网址双身份：内部人员 / 承运商 切换（复用已登记的 TnTabs）
+.login-role-tabs {
+  margin: 18px 0 20px;
+  :deep(.tn-tabs__label) {
+    font-weight: 600;
+  }
 }
 
 // TnForm fields 模式只为注册校验字段（label 自绘）：压平内部网格与 EP 默认间距，版式与冻结原型一致

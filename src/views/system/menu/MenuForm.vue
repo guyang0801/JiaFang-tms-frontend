@@ -1,257 +1,469 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="100px"
-    >
-      <el-form-item label="上级菜单">
-        <el-tree-select
-          v-model="formData.parentId"
-          :data="menuTree"
-          :default-expanded-keys="[0]"
-          :props="defaultProps"
-          check-strictly
-          node-key="id"
-        />
-      </el-form-item>
-      <el-form-item label="菜单名称" prop="name">
-        <el-input v-model="formData.name" clearable placeholder="请输入菜单名称" />
-      </el-form-item>
-      <el-form-item label="菜单类型" prop="type">
-        <el-radio-group v-model="formData.type">
-          <el-radio-button
-            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_MENU_TYPE)"
-            :key="dict.label"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </el-radio-button>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-if="formData.type !== 3" label="菜单图标">
-        <IconSelect v-model="formData.icon" clearable />
-      </el-form-item>
-      <el-form-item v-if="formData.type !== 3" label="路由地址" prop="path">
-        <template #label>
-          <Tooltip
-            message="访问的路由地址，如：`user`。如需外网地址时，则以 `http(s)://` 开头"
-            title="路由地址"
-          />
-        </template>
-        <el-input v-model="formData.path" clearable placeholder="请输入路由地址" />
-      </el-form-item>
-      <el-form-item v-if="formData.type === 2" label="组件地址" prop="component">
-        <el-input v-model="formData.component" clearable placeholder="例如说：system/user/index" />
-      </el-form-item>
-      <el-form-item v-if="formData.type === 2" label="组件名字" prop="componentName">
-        <el-input v-model="formData.componentName" clearable placeholder="例如说：SystemUser" />
-      </el-form-item>
-      <el-form-item v-if="formData.type !== 1" label="权限标识" prop="permission">
-        <template #label>
-          <Tooltip
-            message="Controller 方法上的权限字符，如：@PreAuthorize(`@ss.hasPermission('system:user:list')`)"
-            title="权限标识"
-          />
-        </template>
-        <el-input v-model="formData.permission" clearable placeholder="请输入权限标识" />
-      </el-form-item>
-      <el-form-item label="显示排序" prop="sort">
-        <el-input-number v-model="formData.sort" :min="0" clearable controls-position="right" />
-      </el-form-item>
-      <el-form-item label="菜单状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
-            :key="dict.label"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-if="formData.type !== 3" label="显示状态" prop="visible">
-        <template #label>
-          <Tooltip message="选择隐藏时，路由将不会出现在侧边栏，但仍然可以访问" title="显示状态" />
-        </template>
-        <el-radio-group v-model="formData.visible">
-          <el-radio key="true" :value="true" border>显示</el-radio>
-          <el-radio key="false" :value="false" border>隐藏</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-if="formData.type !== 3" label="总是显示" prop="alwaysShow">
-        <template #label>
-          <Tooltip
-            message="选择不是时，当该菜单只有一个子菜单时，不展示自己，直接展示子菜单"
-            title="总是显示"
-          />
-        </template>
-        <el-radio-group v-model="formData.alwaysShow">
-          <el-radio key="true" :value="true" border>总是</el-radio>
-          <el-radio key="false" :value="false" border>不是</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-if="formData.type === 2" label="缓存状态" prop="keepAlive">
-        <template #label>
-          <Tooltip
-            message="选择缓存时，则会被 `keep-alive` 缓存，必须填写「组件名称」字段"
-            title="缓存状态"
-          />
-        </template>
-        <el-radio-group v-model="formData.keepAlive">
-          <el-radio key="true" :value="true" border>缓存</el-radio>
-          <el-radio key="false" :value="false" border>不缓存</el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
 <script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+// 菜单新增/编辑抽屉（PRD §12：三段式分组，字段按菜单类型联动显隐）
+// DEC-MENU-001：沿用芋道 MenuTypeEnum（1 目录 / 2 菜单 / 3 按钮）与原生接口
+// 必填校验唯一来源是 formRules；字段必须带 prop 注册，否则 validate() 空转（登录页 S6 事故口径）
+import { computed, reactive, ref } from 'vue'
+import { TnButton } from '@/components/TnButton'
+import { TnDialog } from '@/components/TnDialog'
+import { TnDrawer } from '@/components/TnDrawer'
+import { TnForm } from '@/components/TnForm'
+import { TnFormSection } from '@/components/TnFormSection'
+import { TnInput } from '@/components/TnInput'
+import { TnInputNumber } from '@/components/TnInputNumber'
+import { TnSelect } from '@/components/TnSelect'
+import { TnTreeSelect } from '@/components/TnTreeSelect'
 import * as MenuApi from '@/api/system/menu'
-import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
-import { CommonStatusEnum, SystemMenuTypeEnum } from '@/utils/constants'
-import { defaultProps, handleTree } from '@/utils/tree'
+import { useDirtyCheck } from '@/hooks/web/useDirtyCheck'
+import { commonStatusOptions } from '@/constants/commonStatus'
+import {
+  MENU_TYPE_BUTTON,
+  MENU_TYPE_DIRECTORY,
+  MENU_TYPE_MENU,
+  alwaysShowOptions,
+  keepAliveOptions,
+  menuTypeOptions,
+  visibleOptions
+} from './menu-options'
 
 defineOptions({ name: 'SystemMenuForm' })
 
-const { wsCache } = useCache()
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+const props = defineProps<{ rows?: any[] }>()
+const message = useMessage()
+const emit = defineEmits(['success'])
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref({
-  id: undefined,
+const visible = ref(false)
+const submitting = ref(false)
+const formType = ref<'create' | 'update'>('create')
+
+const defaultForm = () => ({
+  id: undefined as number | undefined,
   name: '',
-  permission: '',
-  type: SystemMenuTypeEnum.DIR,
-  sort: Number(undefined),
-  parentId: 0,
+  type: MENU_TYPE_DIRECTORY,
+  parentId: 0 as number,
   path: '',
-  icon: '',
   component: '',
   componentName: '',
-  status: CommonStatusEnum.ENABLE,
-  visible: true,
-  keepAlive: true,
-  alwaysShow: true
+  permission: '',
+  icon: '',
+  sort: 0,
+  status: 0,
+  visible: true as boolean | number,
+  keepAlive: false as boolean | number,
+  alwaysShow: false as boolean | number
 })
-const formRules = reactive({
-  name: [{ required: true, message: '菜单名称不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '菜单类型不能为空', trigger: 'blur' }],
-  sort: [{ required: true, message: '菜单顺序不能为空', trigger: 'blur' }],
-  path: [{ required: true, message: '路由地址不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
 
-/** 打开弹窗 */
-const open = async (type: string, id?: number, parentId?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  if (parentId) {
-    formData.value.parentId = parentId
-  }
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await MenuApi.getMenu(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-  // 获得菜单列表
-  await getTree()
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+const form = reactive<any>(defaultForm())
+const dirty = useDirtyCheck(() => form)
 
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    if (
-      formData.value.type === SystemMenuTypeEnum.DIR ||
-      formData.value.type === SystemMenuTypeEnum.MENU
-    ) {
-      if (!isExternal(formData.value.path)) {
-        if (formData.value.parentId === 0 && formData.value.path.charAt(0) !== '/') {
-          message.error('路径必须以 / 开头')
-          return
-        } else if (formData.value.parentId !== 0 && formData.value.path.charAt(0) === '/') {
-          message.error('路径不能以 / 开头')
-          return
-        }
+const isEdit = computed(() => formType.value === 'update')
+const dialogTitle = computed(() => (isEdit.value ? '编辑菜单' : '新增菜单'))
+const isDirectory = computed(() => Number(form.type) === MENU_TYPE_DIRECTORY)
+const isMenu = computed(() => Number(form.type) === MENU_TYPE_MENU)
+const isButton = computed(() => Number(form.type) === MENU_TYPE_BUTTON)
+
+/* ---------- 上级菜单树：编辑时排除自身子树，防自挂 ---------- */
+const subtreeIds = (id: number): number[] => {
+  const ids = [Number(id)]
+  let changed = true
+  while (changed) {
+    changed = false
+    for (const row of props.rows || []) {
+      if (ids.includes(Number(row.parentId)) && !ids.includes(Number(row.id))) {
+        ids.push(Number(row.id))
+        changed = true
       }
     }
-    const data = formData.value as unknown as MenuApi.MenuVO
-    if (formType.value === 'create') {
-      await MenuApi.createMenu(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await MenuApi.updateMenu(data)
-      message.success(t('common.updateSuccess'))
+  }
+  return ids
+}
+
+const buildTree = (source: any[]): any[] => {
+  const map = new Map<number, any>()
+  source.forEach((row) => map.set(Number(row.id), { ...row, children: [] }))
+  const roots: any[] = []
+  map.forEach((node) => {
+    const parent = map.get(Number(node.parentId))
+    if (parent) parent.children.push(node)
+    else roots.push(node)
+  })
+  return roots
+}
+
+const parentTree = computed(() => {
+  const excluded = new Set(isEdit.value && form.id ? subtreeIds(form.id) : [])
+  const source = (props.rows || []).filter((row: any) => !excluded.has(Number(row.id)))
+  const tree = buildTree(source)
+  return [{ id: 0, name: '根目录', children: tree }]
+})
+
+// 契约 required=true：名称 / 类型 / 上级 / 排序 / 路由地址；权限标识按钮类型必填（校验器联动）
+const formRules = reactive({
+  name: [{ required: true, message: '请输入菜单名称', trigger: 'blur' }],
+  type: [{ required: true, message: '请选择菜单类型', trigger: 'change' }],
+  parentId: [{ required: true, message: '请选择上级菜单', trigger: 'change' }],
+  sort: [{ required: true, message: '请输入显示排序', trigger: 'blur' }],
+  path: [
+    {
+      required: true,
+      validator: (_rule: any, value: any, callback: (err?: Error) => void) => {
+        if (!isButton.value && !String(value || '').trim()) callback(new Error('目录/菜单类型必须填写路由地址'))
+        else callback()
+      },
+      trigger: 'blur'
     }
-    dialogVisible.value = false
-    // 发送操作成功的事件
+  ],
+  permission: [
+    {
+      validator: (_rule: any, value: any, callback: (err?: Error) => void) => {
+        if (isButton.value && !String(value || '').trim()) callback(new Error('按钮类型必须填写权限标识'))
+        else callback()
+      },
+      trigger: 'blur'
+    }
+  ],
+  status: [{ required: true, message: '请选择状态', trigger: 'change' }]
+})
+
+// 必填只由 formRules 声明（DESIGN §五：单一来源，TnForm 从 rules 派生红星）
+const formFields = computed((): any[] => [
+  { key: 'name', label: '菜单名称', help: '导航与树上显示的名字' },
+  { key: 'type', label: '菜单类型', help: '目录只挂层级，菜单挂路由页面，按钮挂权限串' },
+  { key: 'parentId', label: '上级菜单', help: '决定挂载层级' },
+  { key: 'sort', label: '显示排序', help: '同级节点越小越靠前' },
+  ...(isButton.value
+    ? []
+    : [{ key: 'path', label: '路由地址', help: '前端路由路径，如 /system/menu' }]),
+  ...(isMenu.value
+    ? [
+        { key: 'component', label: '组件路径', help: '对应 .vue 视图路径，如 system/menu/index' },
+        { key: 'componentName', label: '组件名称', help: '开启缓存时用于 keepAlive 匹配' }
+      ]
+    : []),
+  { key: 'permission', label: '权限标识', help: 'RBAC 权限串，如 system:menu:create；按钮类型必填' },
+  ...(isButton.value ? [] : [{ key: 'icon', label: '显示图标', help: '导航图标名，如 ep:plus；留空无图标' }]),
+  { key: 'status', label: '状态' },
+  ...(isMenu.value
+    ? [
+        { key: 'visible', label: '是否可见', help: '路由仍生效但导航栏隐藏' },
+        { key: 'keepAlive', label: '是否缓存', help: '页签切换时保留页面状态' }
+      ]
+    : []),
+  ...(isDirectory.value ? [{ key: 'alwaysShow', label: '总是显示', help: '只有一个子节点时也显示父层级' }] : [])
+])
+
+const formRef = ref()
+
+/** 打开抽屉：create 新增 / update 编辑；create 可带默认上级 */
+const open = (type: 'create' | 'update', row?: any, parentId?: number) => {
+  formType.value = type
+  Object.assign(form, defaultForm())
+  if (parentId != null) form.parentId = Number(parentId)
+  if (type === 'update' && row) {
+    Object.assign(form, {
+      id: row.id,
+      name: row.name,
+      type: Number(row.type),
+      parentId: Number(row.parentId),
+      path: row.path || '',
+      component: row.component || '',
+      componentName: row.componentName || '',
+      permission: row.permission || '',
+      icon: row.icon || '',
+      sort: Number(row.sort || 0),
+      status: Number(row.status),
+      visible: row.visible === false ? 0 : 1,
+      keepAlive: row.keepAlive === true ? 1 : 0,
+      alwaysShow: row.alwaysShow === true ? 1 : 0
+    })
+  }
+  dirty.snapshot()
+  visible.value = true
+}
+defineExpose({ open })
+
+/* ---------- 脏检查二次确认：未保存离开拦截，统一走 useDirtyCheck.guard ---------- */
+const confirmVisible = ref(false)
+let resolveLeave: ((ok: boolean) => void) | null = null
+
+const requestClose = async (done?: () => void) => {
+  const ok = await dirty.guard(
+    () =>
+      new Promise<boolean>((resolve) => {
+        resolveLeave = resolve
+        confirmVisible.value = true
+      })
+  )
+  if (!ok) return
+  done?.()
+  if (!done) visible.value = false
+  dirty.clear()
+}
+
+const confirmLeave = () => {
+  confirmVisible.value = false
+  resolveLeave?.(true)
+  resolveLeave = null
+}
+
+const cancelLeave = () => {
+  confirmVisible.value = false
+  resolveLeave?.(false)
+  resolveLeave = null
+}
+
+/* ---------- 提交 ---------- */
+const submit = async () => {
+  const ok = await formRef.value?.validate().catch(() => false)
+  if (!ok) return
+  submitting.value = true
+  try {
+    const payload = {
+      ...form,
+      visible: form.visible === 1 || form.visible === true,
+      keepAlive: form.keepAlive === 1 || form.keepAlive === true,
+      alwaysShow: form.alwaysShow === 1 || form.alwaysShow === true
+    }
+    if (isEdit.value) {
+      await MenuApi.updateMenu(payload as any)
+      message.success('菜单已更新')
+    } else {
+      await MenuApi.createMenu(payload as any)
+      message.success('菜单已创建')
+    }
+    dirty.snapshot()
+    visible.value = false
     emit('success')
+  } catch {
+    // 请求层已统一提示，页面不重复弹
   } finally {
-    formLoading.value = false
-    // 清空，从而触发刷新
-    wsCache.delete(CACHE_KEY.ROLE_ROUTERS)
+    submitting.value = false
   }
-}
-
-/** 获取下拉框[上级菜单]的数据  */
-const menuTree = ref<Tree[]>([]) // 树形结构
-const getTree = async () => {
-  menuTree.value = []
-  const res = await MenuApi.getSimpleMenusList()
-  let menu: Tree = { id: 0, name: '主类目', children: [] }
-  menu.children = handleTree(res)
-  menuTree.value.push(menu)
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    name: '',
-    permission: '',
-    type: SystemMenuTypeEnum.DIR,
-    sort: Number(undefined),
-    parentId: 0,
-    path: '',
-    icon: '',
-    component: '',
-    componentName: '',
-    status: CommonStatusEnum.ENABLE,
-    visible: true,
-    keepAlive: true,
-    alwaysShow: true
-  }
-  formRef.value?.resetFields()
-}
-
-/** 判断 path 是不是外部的 HTTP 等链接 */
-const isExternal = (path: string) => {
-  return /^(https?:|mailto:|tel:)/.test(path)
 }
 </script>
+
+<template>
+  <TnDrawer
+    :model-value="visible"
+    :title="dialogTitle"
+    size="720px"
+    :before-close="requestClose"
+    @update:modelValue="visible = $event"
+  >
+    <div class="form-body">
+      <div class="form-intro">
+        <span class="form-intro-mark">i</span>
+        <p>菜单是 RBAC 骨架：目录/菜单挂导航与路由，按钮挂权限串；字段随菜单类型联动显隐。</p>
+      </div>
+
+      <TnFormSection title="基本信息" description="名称、类型、上级与排序" index="01">
+        <TnForm
+          ref="formRef"
+          :model="form"
+          :rules="formRules"
+          :fields="formFields"
+          :column-count="2"
+          label-position="top"
+        >
+          <template #name>
+            <div class="form-field" data-token="name">
+              <TnInput v-model="form.name" :maxlength="50" show-word-limit placeholder="请输入菜单名称" clearable />
+            </div>
+          </template>
+          <template #type>
+            <div class="form-field" data-token="type">
+              <TnSelect v-model="form.type" :options="menuTypeOptions" placeholder="请选择菜单类型" />
+            </div>
+          </template>
+          <template #parentId>
+            <div class="form-field" data-token="parentId">
+              <TnTreeSelect
+                v-model="form.parentId"
+                :data="parentTree"
+                :props="{ label: 'name', children: 'children' }"
+                node-key="id"
+                check-strictly
+                filterable
+                placeholder="请选择上级菜单"
+              />
+            </div>
+          </template>
+          <template #sort>
+            <div class="form-field" data-token="sort">
+              <TnInputNumber v-model="form.sort" :min="0" controls-position="right" />
+            </div>
+          </template>
+        </TnForm>
+      </TnFormSection>
+
+      <TnFormSection
+        v-if="!isButton"
+        title="路由与组件"
+        :description="isMenu ? '路由、视图组件与页签行为' : '目录只需路由地址'"
+        index="02"
+      >
+        <TnForm
+          :model="form"
+          :rules="formRules"
+          :fields="formFields"
+          :column-count="2"
+          label-position="top"
+        >
+          <template #path>
+            <div class="form-field" data-token="path">
+              <TnInput v-model="form.path" :maxlength="200" placeholder="请输入路由地址，如 /system/menu" clearable />
+            </div>
+          </template>
+          <template #icon>
+            <div class="form-field" data-token="icon">
+              <TnInput v-model="form.icon" :maxlength="100" placeholder="图标名，如 ep:menu；留空无图标" clearable />
+            </div>
+          </template>
+          <template v-if="isMenu" #component>
+            <div class="form-field" data-token="component">
+              <TnInput v-model="form.component" :maxlength="200" placeholder="如 system/menu/index" clearable />
+            </div>
+          </template>
+          <template v-if="isMenu" #componentName>
+            <div class="form-field" data-token="componentName">
+              <TnInput v-model="form.componentName" :maxlength="100" placeholder="如 SystemMenu" clearable />
+            </div>
+          </template>
+          <template v-if="isMenu" #visible>
+            <div class="form-field" data-token="visible">
+              <TnSelect v-model="form.visible" :options="visibleOptions" placeholder="请选择" />
+            </div>
+          </template>
+          <template v-if="isMenu" #keepAlive>
+            <div class="form-field" data-token="keepAlive">
+              <TnSelect v-model="form.keepAlive" :options="keepAliveOptions" placeholder="请选择" />
+            </div>
+          </template>
+          <template v-if="isDirectory" #alwaysShow>
+            <div class="form-field" data-token="alwaysShow">
+              <TnSelect v-model="form.alwaysShow" :options="alwaysShowOptions" placeholder="请选择" />
+            </div>
+          </template>
+        </TnForm>
+      </TnFormSection>
+
+      <TnFormSection title="权限与展示" description="权限串、图标与状态" index="03">
+        <TnForm
+          :model="form"
+          :rules="formRules"
+          :fields="formFields"
+          :column-count="2"
+          label-position="top"
+        >
+          <template #permission>
+            <div class="form-field" data-token="permission">
+              <TnInput v-model="form.permission" :maxlength="100" placeholder="如 system:menu:create" clearable />
+            </div>
+          </template>
+          <template #status>
+            <div class="form-field" data-token="status">
+              <TnSelect v-model="form.status" :options="commonStatusOptions" placeholder="请选择状态" />
+            </div>
+          </template>
+        </TnForm>
+      </TnFormSection>
+    </div>
+
+    <template #footer>
+      <div class="drawer-foot">
+        <span class="foot-tip">带 <i>*</i> 为必填项</span>
+        <div class="foot-actions">
+          <TnButton @click="requestClose()">取 消</TnButton>
+          <TnButton variant="primary" :loading="submitting" @click="submit">
+            {{ submitting ? '提交中…' : '确 定' }}
+          </TnButton>
+        </div>
+      </div>
+    </template>
+  </TnDrawer>
+
+  <TnDialog
+    :model-value="confirmVisible"
+    title="放弃未保存的修改？"
+    width="420px"
+    @update:modelValue="confirmVisible = $event"
+  >
+    <p class="confirm-text">当前表单有未保存的内容，关闭后本次修改将丢失。</p>
+    <template #footer>
+      <TnButton @click="cancelLeave">继续编辑</TnButton>
+      <TnButton variant="danger" @click="confirmLeave">放弃修改</TnButton>
+    </template>
+  </TnDialog>
+</template>
+
+<style scoped lang="scss">
+.form-body {
+  padding-bottom: 4px;
+}
+
+.form-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 9px 12px;
+  border: 1px solid var(--pill-info-bd);
+  border-radius: var(--tn-radius-md);
+  background: var(--pill-info-bg);
+  color: var(--tn-600);
+  font-size: var(--fs-aux);
+  line-height: 1.7;
+
+  p {
+    margin: 0;
+  }
+}
+
+.form-intro-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--tn-primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  flex: none;
+}
+
+.form-field {
+  width: 100%;
+}
+
+.drawer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.foot-tip {
+  color: var(--tn-600);
+  font-size: var(--fs-aux);
+
+  i {
+    color: var(--tn-danger);
+    font-style: normal;
+  }
+}
+
+.foot-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.confirm-text {
+  margin: 0;
+  color: var(--tn-600);
+  font-size: var(--fs-aux);
+  line-height: 1.8;
+}
+</style>

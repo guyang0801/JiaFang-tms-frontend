@@ -51,7 +51,11 @@ window.addEventListener('vite:preloadError', (event) => {
 const setupAll = async () => {
   const app = createApp(App)
 
-  if (import.meta.env.VITE_MOCK === 'true' && !import.meta.env.PROD) {
+  // mock 按菜单作用域开关：VITE_MOCK=true 全开；VITE_MOCK_<菜单SCOPE>=true 只开该菜单
+  const mockScopeOn = Object.keys(import.meta.env).some(
+    (key) => key.startsWith('VITE_MOCK') && (import.meta.env as any)[key] === 'true'
+  )
+  if (mockScopeOn && !import.meta.env.PROD) {
     const { installMock } = await import('@/mock')
     installMock()
   }

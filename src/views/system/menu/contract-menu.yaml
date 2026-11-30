@@ -1,0 +1,41 @@
+# 菜单管理 · 菜单契约（唯一真相源）· MOD-009 / 菜单 06-菜单管理
+# 来源：MD文档/01-系统管理/06-菜单管理/产品需求/产品需求-菜单管理.md（V1.0 已冻结）
+#       DEC-MENU-001 复用芋道原生 system_menu + 7 接口 / DEC-MENU-002 删除增加角色/套餐引用拦截（S5 实现）/
+#       DEC-MENU-003 导入导出本期不做 / DEC-MENU-004 树表整树不分页（分页豁免）+ TnDrawer 三段式表单
+# 注意：prototype_approval 已由需求方确认（2026-11-27，原话「好的，按这个方案来」）。
+prototype_approval:
+  status: confirmed
+  confirmed_by: 需求方
+  confirmed_at: 2026-11-27
+  evidence: 测试证据/菜单管理-原型-主页面.jpg, 测试证据/菜单管理-原型-编辑抽屉.jpg
+menu: menu
+paradigm: tn
+fields:
+  - { name: name, label: 菜单名称, type: text, doField: name, maxlength: 50, required: true, in_list: true, in_form: true, in_search: true, token: true }
+  - { name: type, label: 菜单类型, type: select, doField: type, required: true, in_list: true, in_form: true, in_search: true, token: true }
+  - { name: parentId, label: 上级菜单, type: select, doField: parentId, required: true, in_list: false, in_form: true, in_search: none, token: true }
+  - { name: path, label: 路由地址, type: text, doField: path, maxlength: 200, required: true, in_list: true, in_form: true, in_search: true, token: true }
+  - { name: component, label: 组件路径, type: text, doField: component, maxlength: 200, required: false, in_list: false, in_form: true, in_search: none, token: true }
+  - { name: componentName, label: 组件名称, type: text, doField: componentName, maxlength: 100, required: false, in_list: false, in_form: true, in_search: none, token: true }
+  - { name: permission, label: 权限标识, type: text, doField: permission, maxlength: 100, required: false, in_list: true, in_form: true, in_search: true, token: true }
+  - { name: icon, label: 显示图标, type: text, doField: icon, maxlength: 100, required: false, in_list: true, in_form: true, in_search: none, token: true }
+  - { name: sort, label: 显示排序, type: number, doField: sort, required: true, in_list: true, in_form: true, in_search: none, token: true }
+  - { name: status, label: 状态, type: select, doField: status, required: true, in_list: true, in_form: true, in_search: true, token: true }
+  - { name: visible, label: 是否可见, type: boolean, doField: visible, required: false, in_list: false, in_form: true, in_search: none, token: true }
+  - { name: keepAlive, label: 是否缓存, type: boolean, doField: keepAlive, required: false, in_list: false, in_form: true, in_search: none, token: true }
+  - { name: alwaysShow, label: 总是显示, type: boolean, doField: alwaysShow, required: false, in_list: false, in_form: true, in_search: none, token: true }
+  - { name: createTime, label: 创建时间, type: date, doField: createTime, required: false, in_list: true, in_form: false, in_search: none, token: true }
+  - { name: creatorName, label: 操作人, type: text, doField: creatorName, required: false, in_list: true, in_form: false, in_search: none, token: true }
+signature:
+  tokens: [name, type, parentId, path, component, componentName, permission, icon, sort, status, visible, keepAlive, alwaysShow, createTime, creatorName]
+  gates: [menuSearch, menuAdvanced, menuColumns, menuCreate, menuUpdate, menuToggle, menuDelete, menuDetail]
+  allow_dynamic_component: false
+  # DEC-MENU-004：树形表格整树加载不分页，TnPagination 本菜单不启用（capabilities.yaml → table.pagination 豁免）
+apis:
+  list: /system/menu/list
+  simpleList: /system/menu/simple-list
+  get: /system/menu/get
+  create: /system/menu/create
+  update: /system/menu/update
+  delete: /system/menu/delete
+  # 批量删除复用原生 delete 端点逐条循环（组织管理同口径），delete-list 本期不启用

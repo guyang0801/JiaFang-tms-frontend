@@ -23,6 +23,8 @@ interface UserVO {
   avatar: string
   nickname: string
   deptId: number
+  /** 账号类型：1=分公司内部员工，2=承运商（单网址双身份菜单分流） */
+  accountType?: number
 }
 
 interface UserInfoVO {
@@ -42,7 +44,8 @@ export const useUserStore = defineStore('admin-user', {
       id: 0,
       avatar: '',
       nickname: '',
-      deptId: 0
+      deptId: 0,
+      accountType: 1
     }
   }),
   getters: {

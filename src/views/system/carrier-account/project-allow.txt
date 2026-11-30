@@ -1,0 +1,11 @@
+# 承运商账号管理原型：公共工具/API 白名单（逐项登记，禁通配业务目录）
+# 组件 @/components/Tn* 走四件套登记，不在此处登记
+
+@/api/system/carrier-account
+# 角色下拉选项（DEC-014 只挂角色；原型态走 mock 的简单角色列表，S5 起接真实精简接口）
+@/api/system/role
+# 公共能力方法层（capabilities.yaml provider 登记）
+@/hooks/web/useConfirm
+@/hooks/web/useDirtyCheck
+@/hooks/web/useExportTask
+@/utils/formatTime

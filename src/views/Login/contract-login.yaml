@@ -1,12 +1,12 @@
 # 登录页契约（唯一真相源）· MOD-009 首切片
 # 来源：MD文档/01-系统管理/00-登录页/产品需求/产品需求-登录页.md（V2.0 返工）
-#       DEC-008 租户编码登录（supersedes DEC-001/004）；承运商三字段显式填挂靠分公司编码
+#       DEC-008 租户编码登录（supersedes DEC-001/004）；承运商三字段显式填挂靠组织编码
 # 注意：prototype_approval 由需求方确认后登记，AI 不代填；tag 指向验收 commit。
 menu: login
 paradigm: tn
 fields:
   - name: tenantCode
-    label: 分公司编码
+    label: 组织编码
     type: text
     required: true
     in_list: false
@@ -47,7 +47,7 @@ fields:
     token: true
   # ===== 忘记密码：短信自助重置（CHG MOD-009）=====
   - name: resetTenantCode
-    label: 分公司编码（重置视图）
+    label: 组织编码（重置视图）
     type: text
     required: true
     in_list: false

@@ -1,0 +1,142 @@
+# 单据编号规则 · 菜单契约（唯一真相源）· MOD-009 / 菜单 12-单据编号规则
+# 来源：MD文档/01-系统管理/12-单据编号规则/产品需求/产品需求-单据编号规则.md（V1.0 已冻结 2026-11-27）
+#       DEC-NR-001（段序固定四段：公司?+前缀+日期+流水）/ DEC-NR-002（DB 原子递增，不重不跳）/
+#       DEC-NR-003（预置 5 类+可新增，只启停不删除）/ DEC-NR-004（ruleType 预留 ENTITY，本期锁 BILL）
+# 编号格式示例：JH-DD-20261127-0001（含公司段，分隔符 "-"，yyyyMMdd，4 位流水）
+# 注意：prototype_approval 由需求方确认 S3 原型后登记，AI 不代填。
+menu: no-rule
+paradigm: tn
+fields:
+  - name: code
+    label: 单据类型编码
+    type: text
+    doField: code
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    lock_on_edit: true
+    token: true
+  - name: name
+    label: 单据类型名称
+    type: text
+    doField: name
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: ruleType
+    label: 规则类型
+    type: select
+    doField: ruleType
+    required: true
+    in_list: true
+    in_form: true
+    lock_on_edit: true
+    token: true
+  - name: includeCompany
+    label: 含公司段
+    type: select
+    doField: includeCompany
+    required: true
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: prefix
+    label: 编号前缀
+    type: text
+    doField: prefix
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: dateFormat
+    label: 日期格式
+    type: select
+    doField: dateFormat
+    required: true
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: separator
+    label: 分隔符
+    type: select
+    doField: separator
+    required: false
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: serialDigits
+    label: 流水位数
+    type: number
+    doField: serialDigits
+    required: true
+    in_list: true
+    in_form: true
+    in_search: false
+    token: true
+  - name: serialNext
+    label: 当前流水
+    type: number
+    doField: serialNext
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+  - name: status
+    label: 状态
+    type: select
+    doField: status
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: remark
+    label: 备注
+    type: text
+    doField: remark
+    required: false
+    in_list: false
+    in_form: true
+    in_search: none
+    token: true
+  - name: createTime
+    label: 创建时间
+    type: date
+    doField: createTime
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: creatorName
+    label: 操作人
+    type: text
+    doField: creatorName
+    required: false
+    in_list: true
+    in_form: false
+    in_search: false
+    token: true
+signature:
+  tokens: [code, name, ruleType, includeCompany, prefix, dateFormat, separator, serialDigits, serialNext, status, remark, createTime, creatorName]
+  gates: [noRuleSearch, noRuleAdvanced, noRuleColumns, noRuleCreate, noRuleUpdate, noRuleToggle, noRuleDetail, noRuleExport, noRulePreview]
+  allow_dynamic_component: false
+apis:
+  page: /system/no-rule/page
+  get: /system/no-rule/get
+  create: /system/no-rule/create
+  update: /system/no-rule/update
+  # 预览下一个编号：只读，不动流水（PRD §5 默认小项）
+  preview: /system/no-rule/preview
+  # 导出任务三件套（对齐 post/carrier-account 公共 ExportTaskService 口径）
+  exportTask: /system/no-rule/export-task
+  exportTaskGet: /system/no-rule/export-task/{id}
+  exportTaskDownload: /system/no-rule/export-task/{id}/download

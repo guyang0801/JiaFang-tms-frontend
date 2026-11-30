@@ -2,6 +2,8 @@ export type UserLoginVO = {
   username: string
   password: string
   captchaVerification: string
+  /** 登录身份：1=内部人员（管理端），2=承运商（承运商端）；与后端 account_type 强校验 */
+  loginRole?: number
   socialType?: string
   socialCode?: string
   socialState?: string

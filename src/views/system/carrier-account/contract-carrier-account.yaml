@@ -1,0 +1,136 @@
+# 承运商账号管理 · 菜单契约（唯一真相源）· MOD-009 / 菜单 10-承运商账号管理
+# 来源：MD文档/01-系统管理/10-承运商账号管理/产品需求/产品需求-承运商账号管理.md（V1.0 已冻结）
+#       DEC-CA-001（carrier_name 本期文本字段，档案上线后升级引用下拉）/
+#       DEC-CA-002（固定挂当前租户根组织，表单不出现组织选择）/
+#       DEC-CA-003（字段与操作集精简：不做导入/批量开号/岗位/邮箱）/
+#       继承用户管理 DEC-013（独立菜单）/ DEC-014（只挂角色）/ DEC-015（初始密码沿用全局配置）
+# 本页恒定过滤 account_type=2（承运商账号），account_type 不进列表/表单/搜索
+menu: carrier-account
+paradigm: tn
+fields:
+  - name: username
+    label: 账号
+    type: text
+    doField: username
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: nickname
+    label: 姓名
+    type: text
+    doField: nickname
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: mobile
+    label: 手机号
+    type: text
+    doField: mobile
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: carrier_name
+    label: 承运商名称
+    type: text
+    doField: carrier_name
+    formField: carrierName
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: role_ids
+    label: 角色
+    type: multi-select
+    doField: role_ids
+    formField: roleIds
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: expire_time
+    label: 到期日
+    type: date
+    doField: expire_time
+    formField: expireTime
+    required: false
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: status
+    label: 状态
+    type: select
+    doField: status
+    required: true
+    in_list: true
+    in_form: true
+    in_search: true
+    token: true
+  - name: lock_status
+    label: 锁定状态
+    type: select
+    doField: lock_status
+    formField: lockStatus
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: create_time
+    label: 创建时间
+    type: datetime
+    doField: create_time
+    formField: createTime
+    required: false
+    in_list: true
+    in_form: false
+    in_search: true
+    token: true
+  - name: creator
+    label: 操作人
+    type: text
+    doField: creator
+    required: false
+    in_list: true
+    in_form: false
+    in_search: none
+    token: true
+  - name: password
+    label: 重置密码
+    type: password
+    doField: password
+    required: false
+    in_list: false
+    in_form: false
+    in_search: none
+    token: false
+signature:
+  tokens: [username, nickname, mobile, carrier_name, role_ids, expire_time, status, lock_status, create_time, creator]
+  gates: [caSearch, caAdvanced, caColumns, caCreate, caUpdate, caToggle, caDelete, caDetail, caExport, caResetPwd]
+  allow_dynamic_component: false
+apis:
+  page: /system/carrier-account/page
+  get: /system/carrier-account/get
+  create: /system/carrier-account/create
+  update: /system/carrier-account/update
+  delete: /system/carrier-account/delete
+  deleteList: /system/carrier-account/delete-list
+  updateStatus: /system/carrier-account/update-status
+  resetPassword: /system/carrier-account/reset-password
+  exportTask: /system/carrier-account/export-task
+  exportTaskGet: /system/carrier-account/export-task/{id}
+  exportTaskDownload: /system/carrier-account/export-task/{id}/download
+prototype_approval:
+  status: approved
+  approved_by: 需求方
+  approved_at: 2026-11-27T13:28:00
+  tag: prototype-approved-20261127-1328
+  note: 用户原话「通过，进 S4」；S3 追问裁决 DEC-CA-004（分角色，模板归角色管理）；列表/新增抽屉截图走查通过，公共块全走登记组件

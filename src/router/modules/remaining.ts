@@ -93,6 +93,48 @@ const remainingRouter: AppRouteRecordRaw[] = [
     ]
   },
   {
+    path: '/system/carrier-account',
+    component: Layout,
+    name: 'SystemCarrierAccountRoot',
+    meta: {
+      hidden: true
+    },
+    children: [
+      {
+        path: '',
+        component: () => import('@/views/system/carrier-account/index.vue'),
+        name: 'SystemCarrierAccountPrototype',
+        meta: {
+          title: '承运商账号管理',
+          noCache: true,
+          hidden: true,
+          canTo: true
+        }
+      }
+    ]
+  },
+  {
+    path: '/system/no-rule',
+    component: Layout,
+    name: 'SystemNoRuleRoot',
+    meta: {
+      hidden: true
+    },
+    children: [
+      {
+        path: '',
+        component: () => import('@/views/system/no-rule/index.vue'),
+        name: 'SystemNoRulePrototype',
+        meta: {
+          title: '单据编号规则',
+          noCache: true,
+          hidden: true,
+          canTo: true
+        }
+      }
+    ]
+  },
+  {
     path: '/user',
     component: Layout,
     name: 'UserInfo',

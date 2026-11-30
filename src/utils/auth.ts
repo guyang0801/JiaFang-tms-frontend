@@ -42,7 +42,7 @@ export const getCurrentUserId = (): number => {
   return user?.id || 0
 }
 
-/** 记住我：只缓存分公司编码、账号，不缓存密码 */
+/** 记住我：只缓存组织编码、账号，不缓存密码 */
 export type LoginFormType = {
   tenantCode: string
   username: string

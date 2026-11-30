@@ -9,7 +9,7 @@ defineOptions({ name: 'TnQueryDrawerExample' })
 
 // 契约字段同源：抽屉字段定义与表格列/接口参数共用一个来源，页面不再现拼查询条件
 const fields: TnQueryField[] = [
-  { key: 'tenantCode', label: '分公司编码', placeholder: '如 JH-TJ-001' },
+  { key: 'tenantCode', label: '组织编码', placeholder: '如 JH-TJ-001' },
   {
     key: 'status',
     label: '状态',
